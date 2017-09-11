@@ -78,8 +78,12 @@ _**General Notes:**_
   export JAVA_HOME=/<source_root>/openjdk9/build/linux-s390x-normal-*-release/jdk (* indicates the variant, i.e. server/zero)
   export PATH=$JAVA_HOME/bin:$PATH
   ```
+#### 1.6) Copying cacerts from older java distribution
+  ```
+  $ sudo cp /usr/lib/jvm/java-1.8.0-openjdk-1.8.0.111-2.b15.el7_3.s390x/jre/lib/security/cacerts /openjdk9/build/linux-s390x-normal-server-release/images/jre/lib/security/cacerts 
+  ```
 
-#### 1.6) Verify java version
+#### 1.7) Verify java version
   ```
   java -version
   ```

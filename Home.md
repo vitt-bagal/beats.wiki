@@ -2,7 +2,6 @@
 
 Below versions of MariaDB are available in respective distributions at the time of creation of these build instructions:
 
-
 *    RHEL   7.1,7.2,7.3,7.4           has `5.5.56`
 *    SLES   12            has `10.0.25-20.6.1`
 *    SLES   12 SP1,12 SP2 has `10.0.28-17.2`

@@ -1,101 +1,249 @@
-<!---PACKAGE:OpenJDK--->
-<!---DISTRO:SLES 12:9--->
-<!---DISTRO:SLES 11:9--->
-<!---DISTRO:RHEL 7.1:9--->
-<!---DISTRO:RHEL 6.6:9--->
-<!---DISTRO:Ubuntu 16.x:9--->
+# Building WordPress
 
-# Building OpenJDK9
+Below versions of WordPress are available in respective distributions at the time of creation of these build instructions:
 
-Below versions of OpenJDK9 are available in respective distributions at the time of this recipe creation:   
-* Ubuntu 16.10 has `OpenJDK9 Zero Variant` 
+* Ubuntu 16.04 has `4.4.2`
+* Ubuntu 17.04 has `4.7.3`
 
-The instructions provided below specify the steps to build OpenJDK9 on Linux on the IBM z Systems for RHEL 7.1/7.2/7.3, SLES 12-SP1/12-SP2 and Ubuntu 16.04/16.10.
+The instructions provided below specify the steps to build WordPress version 4.8.3 on Linux on IBM Z for following distributions:
 
-_**General Notes:**_ 	
-* _When following the steps below please use a super user - root._  
-* _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writeable directory anywhere you'd like to place it._  
+* RHEL (6.9, 7.1, 7.2, 7.3, 7.4)
+* SLES (11 SP4, 12, 12 SP1, 12 SP2, 12 SP3)
+* Ubuntu (16.04, 17.04)
 
-## Step 1: Building and installing OpenJDK9
-#### 1.1) Install the build dependencies 
+_**General Notes:**_ 	 
+* _When following the steps below please use a standard permission user unless otherwise specified._
+* _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writeable directory anywhere you'd like to place it._
 
-  * RHEL 7.1/7.2/7.3
-	
-  ```
-  yum install java-1.8.0-openjdk-devel file-devel unzip zip gcc make gcc-c++ libXtst-devel libXt-devel libXrender-devel libXi-devel cups-devel freetype-devel alsa-lib-devel tar which hg libffi-devel
+
+## Step 1: Building and Installing WordPress
+#### 1.1) Install dependencies
+* RHEL 6.9
+  ```sh
+  sudo yum install httpd php php-mysql git mysql mysql-server 
   ```
 
-  * SLES 12-SP1/12-SP2
+* RHEL (7.1, 7.2, 7.3, 7.4)
+  ```sh
+  sudo yum install httpd php php-mysql git mariadb mariadb-server 
+  ```
 
-  ```
-  zypper install java-1_8_0-openjdk-devel hg wget tar make unzip zip gcc gcc-c++ libXtst-devel libXt-devel libXrender-devel libXi-devel cups-devel freetype-devel freetype2-devel alsa-lib-devel libffi48-devel which
+* SLES 11 SP4
+  ```sh
+  sudo zypper install apache2 apache2-devel tar wget git-core gcc libtool autoconf make pcre pcre-devel libxml2 libxml2-devel libexpat-devel mysql git
   ```
 
-  * Ubuntu 16.04/16.10
+* SLES (12, 12 SP1, 12 SP2, 12 SP3)
+  ```sh
+  sudo zypper install apache2 apache2-devel tar wget git-core mariadb gcc libtool autoconf make pcre pcre-devel libxml2 libxml2-devel libexpat-devel
+  ```
 
+* Ubuntu (16.04, 17.04)
+  ```sh
+  sudo apt-get update
+  sudo apt-get install git apache2 mysql-server php php-mysql libapache2-mod-php
   ```
-  apt-get update
-  apt-get install openjdk-8-jdk make unzip zip  mercurial libx11-dev libxext-dev libxrender-dev libxtst-dev libxt-dev libcups2-dev libfreetype6-dev libxft-dev libasound2-dev  libffi-dev
-  ```
-  _**Note:** GCC 6 has build issue with OpenJDK9. Make sure you have lower version of GCC while building OpenJDK. This recipe was built and tested with GCC 4.8.5 and 5.4.1._
   
-#### 1.2) Download the source code for OpenJDK9
-  ```
-  mkdir /<source_root>/
-  cd /<source_root>/
-  hg clone http://hg.openjdk.java.net/jdk9/hs openjdk9
-  cd /<source_root>/openjdk9
-  sh get_source.sh
-  ```
+#### 1.2) Build and Install PHP for SLES ( 11 SP4, 12, 12 SP1, 12 SP2, 12 SP3)
+```sh
+cd /<source_root>/
+wget http://www.php.net/distributions/php-5.6.8.tar.gz 
+tar xvzf php-5.6.8.tar.gz && cd php-5.6.8
+./configure --prefix=/usr/local/php --with-apxs2=/usr/sbin/apxs2 --with-config-file-path=/usr/local/php --with-mysql --with-zlib
+make  
+sudo make install
+```
 
-#### 1.3) Set the environment variables
-  ```
-  unset JAVA_HOME
-  export LANG=C
-  export PATH="/usr/lib/jvm/java-1.8.0-openjdk/bin:${PATH}" (for RHEL 7.1/7.2/7.3)
-  export PATH="/usr/lib64/jvm/java-1.8.0-openjdk-1.8.0/bin:${PATH}" (for SLES 12-SP1/12-SP2)
-  export PATH="/usr/lib/jvm/java-1.8.0-openjdk-s390x/bin:${PATH}" (for Ubuntu 16.04/16.10)
-  ```
+#### 1.3) Make changes in the configuration file 
+_(You should be root to do the below changes.)_
+* RHEL (6.9, 7.1, 7.2, 7.3, 7.4)
+  * `/etc/httpd/conf/httpd.conf`
+    ```diff
+    @@ -116,7 +116,7 @@
+     # documents. By default, all requests are taken from this directory, but
+     # symbolic links and aliases may be used to point to other locations.
+     #
+    -DocumentRoot "/var/www/html"
+    +DocumentRoot "/var/www/html/WordPress"
+
+     #
+     # Relax access to content within /var/www.
+    @@ -128,7 +128,7 @@
+     </Directory>
+
+     # Further relax access to the default document root:
+    -<Directory "/var/www/html">
+    +<Directory "/var/www/html/WordPress">
+         #
+         # Possible values for the Options directive are "None", "All",
+         # or any combination of:
+    @@ -351,3 +351,7 @@
+     #
+     # Load config files in the "/etc/httpd/conf.d" directory, if any.
+     IncludeOptional conf.d/*.conf
+    +ServerName localhost
+    +<Directory />
+    + DirectoryIndex index.php
+    +</Directory>
+    ```
+
+* SLES (11 SP4, 12, 12 SP1, 12 SP2, 12 SP3)
+
+  * `/etc/apache2/default-server.conf` 
+    ```diff
+    @@ -3,12 +3,12 @@
+     # deleted here, or overriden elswhere.
+     #
     
-#### 1.4) Build OpenJDK9
-   * JVM variant - Server (With JIT)
+    -DocumentRoot "/srv/www/htdocs"
+    +DocumentRoot "/srv/www/htdocs/WordPress"
 
-	```
-	cd /<source_root>/openjdk9
-	bash ./configure --with-jvm-variants=server --disable-warnings-as-errors
-	make all
-	```
-   * JVM variant - Zero (Without JIT) (**NOT** required for Ubuntu 16.10)
+     #
+     # Configure the DocumentRoot
+     #
+    -<Directory "/srv/www/htdocs">
+    +<Directory "/srv/www/htdocs/WordPress">
+            # Possible values for the Options directive are "None", "All",
+            # or any combination of:
+            #   Indexes Includes FollowSymLinks SymLinksifOwnerMatch ExecCGI MultiViews
+    ```
 
-	```
-	cd /<source_root>/openjdk9
-	bash ./configure --with-jvm-variants=zero --disable-warnings-as-errors
-	make all
-	```
+  * `/etc/apache2/httpd.conf`
+    * SLES (11 SP4, SLES 12)
+      ```diff
+      @@ -204,7 +204,6 @@
+       # The file below is generated from /etc/sysconfig/apache2,
+       # include arbitrary files as named in APACHE_CONF_INCLUDE_FILES and
+       # APACHE_CONF_INCLUDE_DIRS
+      -Include /etc/apache2/sysconfig.d/include.conf
 
-#### 1.5) Set the `JAVA_HOME` environment variable
-  ```
-  export JAVA_HOME=/<source_root>/openjdk9/build/linux-s390x-normal-*-release/jdk (* indicates the variant, i.e. server/zero)
-  export PATH=$JAVA_HOME/bin:$PATH
-  ```
-#### 1.6) Copying cacerts from older java distribution
-  ```
-  $ sudo cp /usr/lib/jvm/java-1.8.0-openjdk-1.8.0.111-2.b15.el7_3.s390x/jre/lib/security/cacerts /openjdk9/build/linux-s390x-normal-server-release/images/jre/lib/security/cacerts 
+
+       ### Virtual server configuration ############################################
+      @@ -229,3 +228,8 @@
+       #       putting its name into APACHE_CONF_INCLUDE_FILES in
+       #       /etc/sysconfig/apache2 -- this will make system updates
+       #       easier :)
+      +AddType application/x-httpd-php .php
+      +<Directory />
+      + DirectoryIndex index.php
+      +</Directory>
+      +LoadModule php5_module /usr/lib64/apache2/libphp5.so
+      ```
+
+    * SLES (12 SP1, 12 SP2, 12 SP3)
+      ```diff
+      @@ -226,3 +226,8 @@
+       #       putting its name into APACHE_CONF_INCLUDE_FILES in
+       #       /etc/sysconfig/apache2 -- this will make system updates
+       #       easier :)
+      +AddType application/x-httpd-php .php
+      +<Directory />
+      + DirectoryIndex index.php
+      +</Directory>
+      +LoadModule php5_module /usr/lib64/apache2/libphp5.so
+      ```
+
+* Ubuntu (16.04, 17.04)
+  * `/etc/apache2/apache2.conf`
+    ```diff
+    @@ -219,3 +219,8 @@
+     IncludeOptional sites-enabled/*.conf
+    
+     # vim: syntax=apache ts=4 sw=4 sts=4 sr noet
+    +AddType application/x-httpd-php .php
+    +ServerName localhost
+    +<Directory />
+    + DirectoryIndex index.php
+    +</Directory>
+    ```
+
+  * `/etc/apache2/sites-available/000-default.conf`
+    ```diff
+	@@ -9,7 +9,7 @@
+            #ServerName www.example.com
+    
+            ServerAdmin webmaster@localhost
+    -       DocumentRoot /var/www/html
+    +       DocumentRoot /var/www/html/WordPress
+
+            # Available loglevels: trace8, ..., trace1, debug, info, notice, warn,
+            # error, crit, alert, emerg.
+    ```
+
+#### 1.4) Download and install WordPress
+* Download WordPress source code
+  ```sh
+  cd /var/www/html   #RHEL (6.9, 7.1, 7.2, 7.3, 7.4)  and Ubuntu (16.04, 17.04)
+  cd /srv/www/htdocs #SLES (11 SP4, 12, 12 SP1, 12 SP2, 12 SP3)
+  sudo git clone https://github.com/WordPress/WordPress.git
+  cd WordPress
+  sudo git checkout 4.8.3
   ```
 
-#### 1.7) Verify java version
-  ```
-  java -version
-  ```
-
-## Step 2: Testing (Optional)
-  When the build is completed, you should see the generated binaries and associated files in the `images/jdk` directory in the output directory. In particular, the `build/*/images/jdk/bin` directory should contain executables for the OpenJDK tools and utilities for that configuration. The testing tool `jtreg` will be needed and can be found at: [the jtreg site](http://openjdk.java.net/jtreg/). The provided regression tests in the repositories can be run with the command:
-  ```
-  cd /<source_root>/openjdk9/test
-  make PRODUCT_HOME=/<source_root>/openjdk9/build/linux-s390x-normal-*-release/images/jdk all (* indicates the variant, i.e. server/zero)
+* Rename `wp-config-sample.php` as `wp-config.php` 
+  ```sh
+  sudo mv wp-config-sample.php wp-config.php 
   ```
 
-## References:
- http://openjdk.java.net/    
+* Make the following changes in the `wp-config.php` file ( You may require root permissions to do the changes.) 
+  ```diff
+  @@ -20,16 +20,16 @@
+
+   // ** MySQL settings - You can get this info from your web host ** //
+   /** The name of the database for WordPress */
+  -define('DB_NAME', 'database_name_here');
+  +define('DB_NAME', 'WORDPRESS');
+  
+   /** MySQL database username */
+  -define('DB_USER', 'username_here');
+  +define('DB_USER', 'Wordpress');
+  
+   /** MySQL database password */
+  -define('DB_PASSWORD', 'password_here');
+  +define('DB_PASSWORD', 'password');
+
+   /** MySQL hostname */
+  -define('DB_HOST', 'localhost');
+  +define('DB_HOST', '127.0.0.1');
+  
+   /** Database Charset to use in creating database tables. */
+   define('DB_CHARSET', 'utf8');
+  ```
+
+
+#### 1.5) Prerequisites to start WordPress
+
+*  Start httpd server 
+
+   * RHEL (6.9, 7.1, 7.2, 7.3, 7.4) and SLES (12 SP1, 12 SP2, 12 SP3)
+
+    ```shell    
+     sudo /usr/sbin/httpd -D BACKGROUND  
+    ```
+   * SLES (11 SP4, 12) 
+
+    ```shell   
+     sudo /usr/sbin/httpd2 -D BACKGROUND 
+    ```
+
+   * Ubuntu (16.04, 17.04)
+
+   ```shell
+    sudo service apache2 start          
+   ```
+* Start MySQL service  
+
+   _**Note:**_ For reference, click [here](http://dev.mysql.com/doc/refman/5.7/en/postinstallation.html) 
  
+* Create database and grant privileges to 'Wordpress' user
 
+   _**Note:**_ First two commands will prompt for password. Press `Enter` if the password for root user is not set. 
+  ```sh
+  sudo /usr/bin/mysql  -h <DB_HOST> -uroot -p -e "create database WORDPRESS" && sudo /usr/bin/mysql -h <DB_HOST> -uroot -p -e "create user 'Wordpress'@'localhost' identified by 'password'" 
+  sudo /usr/bin/mysql  -h <DB_HOST> -uroot -p -e "grant all privileges on WORDPRESS.* to 'Wordpress'@'localhost' identified by 'password' with GRANT OPTION"
+  ```
+
+_**Note:** After starting Apache httpd Server and MySQL Service, direct your Web browser to the WordPress Admin Console at `http://<HOST_IP>:<PORT>`._
+
+## References
+https://wordpress.org/

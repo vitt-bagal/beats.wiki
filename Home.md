@@ -1,110 +1,140 @@
-# Building Prometheus 
+# Building NGINX
 
-Below versions of Prometheus are available in respective distributions at the time of creation of these build instructions:   
+Below versions of NGINX are available in respective distributions at the time of creation of these build instructions:
 
-* Ubuntu 17.04 has `1.5.2`
+*    Ubuntu 16.04 has `1.10.3`
+*    Ubuntu 17.04 has `1.10.3`
 
-The instructions provided below specify the steps to build [Prometheus](https://prometheus.io/) version 2.0.0 on Linux on IBM Z for the following distributions:
-*	RHEL (6.9, 7.1, 7.2, 7.3, 7.4)   
-*	SLES (11 SP4, 12, 12 SP1, 12 SP2, 12 SP3) 
-*	Ubuntu (16.04, 17.04)  
 
+The instructions provided below specify the steps to build NGINX version 1.12.2 on Linux on IBM Z for following distributions:
+
+* RHEL (6.9, 7.1, 7.2, 7.3, 7.4)
+* SLES (11 SP4, 12, 12 SP1, 12 SP2, 12 SP3)
+* Ubuntu (16.04, 17.04)
 
 _**General Notes:**_   
-* _When following the steps below please use a standard permission user unless otherwise specified._
+* _When following the steps below please use a standard permission user unless otherwise specified ._
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 
-## Step 1: Install dependencies
 
-#### 1.1) Install dependencies 
-* RHEL (6.9, 7.1, 7.2, 7.3, 7.4)   
+## Step 1 : Building and Installing NGINX
 
-        sudo yum install -y make cmake gcc wget tar git 
+#### 1.1)  Install dependencies
+* RHEL (6.9, 7.1, 7.2, 7.3, 7.4)
 
-* SLES 11 SP4
-        
-        sudo zypper install -y make cmake gcc48 gcc48-c++ wget tar git  
-        sudo ln -sf /usr/bin/gcc-4.8 /usr/bin/gcc       
-        
-* SLES (12, 12 SP1, 12 SP2, 12 SP3)   
-        
-        sudo zypper install -y make cmake gcc gcc-c++ wget tar git    
+    ```source-shell
+    sudo yum install -y pcre-devel wget tar xz gcc make zlib-devel
+    ```
 
-* Ubuntu (16.04, 17.04)   
+* SLES (11 SP4, 12, 12 SP1, 12 SP2, 12 SP3)
 
-        sudo apt-get install -y make cmake gcc g++ wget tar git  
-   
-#### 1.2) Set environment variables   
+    ```source-shell
+    sudo zypper install -y pcre-devel wget tar xz gcc make zlib-devel
+    ```
+	
+* Ubuntu (16.04, 17.04)
 
-        export GOPATH=/<source_root>/
-        export PATH=$PATH:$GOPATH/bin:$HOME/go/bin
-    
+    ```source-shell
+    sudo apt-get update
+    sudo apt-get install -y  wget tar gcc make libpcre3-dev openssl libssl-dev
+    ``` 
 
-#### 1.3) Other dependencies  
-* Go
-   
-   * RHEL (7.1, 7.2, 7.3 ,7.4)
-      ```shell
-        sudo yum install -y golang
-      ```
-   * RHEL 6.9, SLES, Ubuntu
+#### 1.2)  Download and unpack the NGINX 1.12.2 source package
 
-      * Refer [go](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go) recipe
-     
-        
-
-## Step 2: Download, build and configure
-
-#### 2.1) Download Prometheus code and build
-
-   ```shell
-      mkdir -p $GOPATH/src/github.com/prometheus
-      cd $GOPATH/src/github.com/prometheus
-      git clone https://github.com/prometheus/prometheus.git
-      cd prometheus
-      git checkout v2.0.0
-      make build   
-   ```	
-#### 2.2) Run tests (Optional)
-
-        make test    
-
-#### 2.3) Configure and run Prometheus  
-    
-* Create a `prometheus.yml` config file with below content:
-
-```shell
-global:
-  scrape_interval:     15s # By default, scrape targets every 15 seconds.
-
-  # Attach these labels to any time series or alerts when communicating with
-  # external systems (federation, remote storage, Alertmanager).
-  external_labels:
-    monitor: 'codelab-monitor'
-
-# A scrape configuration containing exactly one endpoint to scrape:
-# Here it's Prometheus itself.
-scrape_configs:
-  # The job name is added as a label `job=<job_name>` to any timeseries scraped from this config.
-  - job_name: 'prometheus'
-
-    # Override the global default and scrape targets from this job every 5 seconds.
-    scrape_interval: 5s
-
-    static_configs:
-      - targets: ['localhost:9090']
+```source-shell
+mkdir /<source_root>/
+cd /<source_root>/
+wget http://nginx.org/download/nginx-1.12.2.tar.gz
+tar xvf nginx-1.12.2.tar.gz
+cd nginx-1.12.2
 ```
 
-* Start Prometheus:
+#### 1.3)  Build and install NGINX
 
-        ./prometheus --config.file=prometheus.yml
+```source-shell
+./configure
+make
+sudo make install
+```
+_**Note:** NGINX will be installed in /usr/local/nginx/sbin/; depending upon user preferences and conventions, it may be necessary to either update PATH or create links to the executable files._
+
+## Step 2: Testing 
+### Simple Proxy Test
+
+#### 2.1)  Prepare a test webpage `index.html` to serve in `/tmp/` folder.
+
+   For example, this simple HTML document provides a bare minimum of text:
+
+```text-html-basic
+    <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+    <html>
+    <head>
+     <title>Test HTML File</title>
+     <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+    </head>
+    <body>
+     <p>This is a very simple HTML file.</p>
+    </body>
+    </html>
+```
+
+#### 2.2)  Create a file `nginx.conf` with following contents in `/tmp/` folder.
+
+   This is a simple test of NGINX's proxy functionality, with NGINX serving as a proxy between an HTTP user and the webpage:
+
+```source-shell
+    worker_processes     3;
+    error_log            logs/error.log;
+    pid                  logs/nginx.pid;
+    worker_rlimit_nofile 8192;
+
+    events
+    {
+    worker_connections  2048;
+    }
+
+    http
+    {
+    index index.html index.htm index.php;
+
+    default_type application/octet-stream;
+    log_format   main '$remote_addr - $remote_user [$time_local]  $status '
+       '"$request" $body_bytes_sent "$http_referer" '
+       '"$http_user_agent" "$http_x_forwarded_for"';
+    access_log   logs/access.log  main;
+    sendfile     on;
+    tcp_nopush   on;
+    server_names_hash_bucket_size 128;
+
+    server
+    {
+     listen 8080;
+     root /tmp;
+     location /
+     {
+     }
+    }
+    server {
+     location / {
+     proxy_pass http://localhost:8080/;
+     }
+    }
+    }
+```
+
+   This assumes that the webpage from step 1 is stored in `/tmp/index.html`. If this is not the case, modify the definitions for `root` and `index` accordingly.
+
+#### 2.3)  Run NGINX with the provided configuration.
+
+```source-shell
+    /usr/local/nginx/sbin/nginx -c /tmp/nginx.conf
+```
+
+   Note that this will normally need to be done as root, or NGINX will not have authority to access one or more ports, such as 80 and 8080.
+
+   Navigate a web browser to the address of the server running NGINX. The browser should display the webpage specified in `index.html`.
 
 
-#### 2.4) Access Prometheus on browser
- 
-* Open ```http://<ip_address>:9090``` in your browser to access Web UI.  
+## [<span class="octicon octicon-link"></span>](#references)References:
 
-
-### References
-* https://prometheus.io/docs/introduction/getting_started/
-* https://github.com/prometheus/prometheus/tree/v2.0.0
+*   [NGINX Community](https://www.nginx.com/resources/wiki/)

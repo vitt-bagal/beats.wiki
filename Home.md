@@ -69,7 +69,7 @@ _**General Notes:**_
 
         make test  
 		
-_**Note:** Some of the test case may fail due error like `grpc:addrConn.resetTransport failed to create client transport` We can resolve this error by enabling ipv6 support for distro._
+_**Note:** Some of the test case may fail due error like `grpc:addrConn.resetTransport failed to create client transport` We can resolve this error by enabling ipv6 support for distro(especially rhel)._
 	
 ```shell
 	sudo sysctl -w net.ipv6.conf.all.disable_ipv6=0 && sudo sysctl -p

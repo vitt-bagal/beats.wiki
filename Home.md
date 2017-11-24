@@ -3,7 +3,7 @@
 The instructions provided below specify the steps to build C MongoDB Driver version 1.8.2 on Linux on IBM Z for following distributions:
 *	RHEL (6.9, 7.1, 7.2, 7.3, 7.4)
 *	SLES (11 SP4, 12, 12 SP1, 12 SP2, 12 SP3)
-*	Ubuntu (16.04, 17.04)
+*	Ubuntu (16.04, 17.04, 17.10)
 
 _**General Notes:**_ 	
 
@@ -31,7 +31,7 @@ _**General Notes:**_
   sudo zypper install -y autoconf automake gcc-c++ libtool make pkg-config tar wget
   ```
     
-  * Ubuntu (16.04, 17.04)  
+  * Ubuntu (16.04, 17.04, 17.10)  
   ```
   sudo apt-get update
   sudo apt-get install -y autoconf automake gcc libtool make wget pkg-config

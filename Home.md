@@ -1,181 +1,127 @@
-# Building C MongoDB Driver
+# Building cAdvisor
 
-The instructions provided below specify the steps to build C MongoDB Driver version 1.8.2 on Linux on IBM Z for following distributions:
-*	RHEL (6.9, 7.1, 7.2, 7.3, 7.4)
-*	SLES (11 SP4, 12, 12 SP1, 12 SP2, 12 SP3)
-*	Ubuntu (16.04, 17.04, 17.10)
+Below versions of cAdvisor are available in respective distributions at the time of creation of these build instructions:
 
-_**General Notes:**_ 	
+*    Ubuntu (16.04, 17.04) has `0.20.5`
+*    Ubuntu (17.10) has `0.25.0`
 
-* _When following the steps below please use a standard permission user unless otherwise specified._
+The instructions provided below specify the steps to build cAdvisor version 0.27.2 on Linux on IBM Z for the following distributions:
+* RHEL (7.1, 7.2, 7.3, 7.4)
+* SLES (12, 12 SP1, 12 SP2, 12 SP3)
+* Ubuntu (16.04, 17.04, 17.10)
 
-* _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
+_**General Notes:**_   
+* _When following the steps below please use a standard permission user unless otherwise specified._     
+* _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writeable directory anywhere you'd like to place it._
+* _It is recommended to use cadvisor >= 0.23.9 on Kernel version >= 4.4 for SLES & Ubuntu, Kernel version >= 3.10.0-366 for RHEL in order to avoid inconsistent fs usage data from device thin pool.  Click [here](https://github.com/google/cadvisor/issues/1409) for details._
 
+### Step 1: Install the dependencies
 
-## Step 1: Building and Installing MongoDB C Driver
+  * RHEL (7.1, 7.2, 7.3, 7.4) 
+    ```sh
+    sudo yum install -y git libseccomp-devel golang
+    ```
 
-#### 1.1) Install build dependencies
-  
-  * RHEL 6.9
-  ```
-  sudo yum install -y autoconf automake gcc-c++ libtool make tar which wget
-  ```
-  
-  * RHEL (7.1, 7.2, 7.3, 7.4)
-  ```
-  sudo yum install -y autoconf automake gcc-c++ libtool make which wget
-  ```
+  * SLES (12, 12 SP1, 12 SP2, 12 SP3)
+    ```sh
+    sudo zypper install -y git libseccomp-devel wget tar
+    ```
  
-  * SLES (11 SP4, 12, 12 SP1, 12 SP2, 12 SP3)
-  ```
-  sudo zypper install -y autoconf automake gcc-c++ libtool make pkg-config tar wget
-  ```
+	* Install Go 1.8.3:
+	   ```sh
+	   cd /<source_root>/
+	   wget https://storage.googleapis.com/golang/go1.8.3.linux-s390x.tar.gz
+	   sudo tar -xzf go1.8.3.linux-s390x.tar.gz
+	   export PATH=$PATH:/<source_root>/go/bin
+	   export GOROOT=/<source_root>/go/
+	   export CC=gcc
+	   ```    
     
-  * Ubuntu (16.04, 17.04, 17.10)  
-  ```
-  sudo apt-get update
-  sudo apt-get install -y autoconf automake gcc libtool make wget pkg-config
-  ```
-   
-  
-#### 1.2) Download and configure the C Driver
-   
-  ```
-    cd /<source_root>/
-	wget -O mongo-c-driver-1.8.2.tar.gz  https://github.com/mongodb/mongo-c-driver/releases/download/1.8.2/mongo-c-driver-1.8.2.tar.gz
-	tar xzf mongo-c-driver-1.8.2.tar.gz
-	cd mongo-c-driver-1.8.2
-	./configure
-  ```
-
-#### 1.3) Build and install the Driver
-
-  ```
-  make && sudo make install
-  ```
-
-## Step 2: Basic validation test
-    
-The example code section given below is used to perform a basic test to ensure that the MongoDB C Driver is working as expected, and can connect to, modify and query a MongoDB server.
-
-#### 2.1) Prerequisites
-
-  The MongoDB Driver needs access to a running MongoDB server, either on your local server or a remote system. The following commands are an example of how to start a MongoDB server and then connect to it with the client shell, but note that MongoDB has not been installed as part of these instructions, and typically you would be running MongoDB on a remote server.
-
-  ```
-  mongod > /tmp/mongodb.log &
-  mongo --host localhost 
-  ```
-  Which would typically give a command prompt such as:
-
-  ```
-  MongoDB shell version: 2.4.10 connecting to: localhost:27017/test > 
-  ```
-  The example code below will need to be modified to use your remote server hostname or IP address instead of "localhost", if you are attempting to connect to your own (remote) server.
-    
-#### 2.2) The Test Code
-    
-  Create a file named test.c with the content shown below.  This code connects to a MongoDB server, inserts some documents and then queries the database to read them back and display them. 
+  * Ubuntu (16.04, 17.04, 17.10)
+    ```sh
+    sudo apt-get update
+    sudo apt-get install -y git golang libseccomp-dev
+    ```
 	
- _**Remember**_, if you are connecting to a remote server then you need to substitute the `localhost` with the hostname or IP address of the MongoDB server.
-
+### Step 2: Export go path
+  ```sh
+  export GOPATH=/<source_root>/ 
+  export PATH=$PATH:$GOPATH/bin
   ```
-  #include <bson.h> 
-  #include <mongoc.h> 
-  #include <stdio.h> 
-
-  const char* server="localhost";
-  const char* test_db="ibm_test_db";
-  const char* collection_name="mongodb_c_driver";
-
-  int
-  main (int argc,
-        char *argv[])
-  {
-      mongoc_client_t *client;
-      mongoc_collection_t *collection;
-      mongoc_cursor_t *cursor;
-      bson_error_t error;
-      bson_oid_t oid;
-      bson_t *doc, query;
-      const bson_t *gotdoc;
-      char *str;
-      int i;
-      char istr[2], server_addr[50];
-
-      sprintf(server_addr, "mongodb://%s:27017/", server);
-
-      mongoc_init ();
-
-      client = mongoc_client_new (server_addr);
-
-      collection = mongoc_client_get_collection (client,     test_db, collection_name);
-
-      if (!mongoc_collection_drop (collection, &error)) {
-          printf ("%s\n", error.message);
-      }
-
-
-      doc = bson_new ();
-      BSON_APPEND_UTF8 (doc, "company", "IBM");
-      BSON_APPEND_UTF8 (doc, "project", "MongoDB Driver");
-      BSON_APPEND_UTF8 (doc, "language", "C");
-      BSON_APPEND_UTF8 (doc, "version", "1.8.2-dev");
-
-      if (!mongoc_collection_insert (collection, MONGOC_INSERT_NONE, doc, NULL, &error)) {
-          printf ("%s\n", error.message);
-      }
-      bson_destroy (doc);
-
-      for ( i = 0; i < 3; i++) {
-          doc = bson_new ();
-          sprintf (istr, "%d", i);
-          BSON_APPEND_UTF8 (doc, "line", istr);
-
-          if (!mongoc_collection_insert (collection, MONGOC_INSERT_NONE, doc, NULL, &error)) {
-              printf ("%s\n", error.message);
-          }
-          bson_destroy (doc);
-      }
-
-      bson_init (&query);
-
-      cursor = mongoc_collection_find (collection, MONGOC_QUERY_NONE, 0, 0, 0, &query, NULL, NULL);
-
-      while (mongoc_cursor_next (cursor, &gotdoc)) {
-              str = bson_as_json (gotdoc, NULL);
-          fprintf (stdout, "%s\n", str);
-          bson_free (str);
-      }
-
-      bson_destroy (&query);
-
-      mongoc_cursor_destroy (cursor);
-      mongoc_collection_destroy (collection);
-      mongoc_client_destroy (client);
-
-      return 0;
-  }
+### Step 3: Install godep tool 
+  ```sh
+  cd /<source_root>/
+  go get github.com/tools/godep
+  ```
+### Step 4: Checkout the code from repository
+  ```sh
+  mkdir -p $GOPATH/src/github.com/google
+  cd $GOPATH/src/github.com/google
+  git clone https://github.com/google/cadvisor.git
+  cd cadvisor
+  git checkout v0.27.2
+  ```
+### Step 5: Add below code at the end of the file `$GOPATH/src/github.com/google/cadvisor/vendor/github.com/klauspost/crc32/crc32.go` 
+  ```diff
+  @@ -180,3 +180,21 @@
+  // ChecksumIEEE returns the CRC-32 checksum of data
+  // using the IEEE polynomial.
+  func ChecksumIEEE(data []byte) uint32 { return updateIEEE(0, data) }
+  +func updateCastagnoli(crc uint32, p []byte) uint32 {
+  +               // only use slicing-by-8 when input is >= 16 Bytes
+  +               if len(p) >= 16 {
+  +                               return updateSlicingBy8(crc, castagnoliTable8, p)
+  +               }
+  +               return update(crc, castagnoliTable, p)
+  +}
+  +
+  +func updateIEEE(crc uint32, p []byte) uint32 {
+  +               // only use slicing-by-8 when input is >= 16 Bytes
+  +               if len(p) >= 16 {
+  +                               iEEETable8Once.Do(func() {
+  +                                               iEEETable8 = makeTable8(IEEE)
+  +                               })
+  +                               return updateSlicingBy8(crc, iEEETable8, p)
+  +               }
+  +               return update(crc, IEEETable, p)
+  +}
   ```
 	
-#### 2.3) Execute 
-    
-  Compile and run the test program by:
+  _**Note:**_ 
+  cAdvisor uses 'klauspost/crc32' over standard crc32 library of golang which is optimized for x64 platform. We add the above code to align it with Go standard library hash/crc32.
+	
+### Step 6: Build cAdvisor
+  ```sh
+  cd $GOPATH/src/github.com/google/cadvisor
+  godep go build .
+  ```
 
+### Step 7: Run unit tests (Optional)  
+  ```sh
+  cd $GOPATH/src/github.com/google/cadvisor 
+  go test -short `go list ./... | grep -v Microsoft`
   ```
-  export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig/
-  gcc test.c -o test $(pkg-config --cflags --libs libmongoc-1.0)
-  export LD_LIBRARY_PATH=/usr/local/lib
-  ./test
-  ```
-  Executing the test program should produce output similar to this (the Object Ids will vary, but typically will be consecutive):
 
+  _**Notes:**_  
+  * Microsoft related tests will be skipped.  
+  * Ignore `TestTopology` failure as it is known issue on system Z.    
+     
+
+
+### Step 8: Run cAdvisor
+  ```sh
+  sudo ./cadvisor
   ```
-    { "_id" : { "$oid" : "55f84c94646895004533b171" }, "company" : "IBM", "project" : "zLinux", "driver" : "C", "version" : "1.8.2" }
-	{ "_id" : { "$oid" : "55f84c94646895004533b172" }, "row" : "0" }
-	{ "_id" : { "$oid" : "55f84c94646895004533b173" }, "row" : "1" }
-	{ "_id" : { "$oid" : "55f84c94646895004533b174" }, "row" : "2" }
+	
+### Step 9: Access cAdvisor web user interface from browser
+  ```sh
+  http://<host-ip>:<http-port>/
   ```
-  
-### References:
-[MongoDB C Driver](http://mongoc.org/)
+
+  _**Note:**_ 
+  Default port number for cAdvisor is `8080`
+
+	
+#### References:
+* https://github.com/google/cadvisor
+

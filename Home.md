@@ -1,163 +1,174 @@
+### Building Consul
 
-# Building Helm
 
-The instructions provided below specify the steps to build Helm version 2.8.0 on Linux on IBM Z for the following distributions:
+The following version of Consul are available in the respective distribution at the time of creation of these build instructions:
 
-* RHEL (7.1, 7.2, 7.3, 7.4)
-* SLES (12, 12 SP1, 12 SP2, 12 SP3)
-* Ubuntu (16.04 , 17.10)
+* Ubuntu (17.10) has `0.6.4`
 
-### Prerequisites
-  * Go (Only for RHEL & SLES)
-  -- Instructions for building Go can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go). 
+The instructions provided below specify the steps to build Consul v1.0.6 on Linux on IBM Z for following distributions:  
 
-_**General Notes:**_  
-* _When following the steps below please use a standard permission user unless otherwise specified_
+*    RHEL (7.3, 7.4)
+*    SLES (12 SP2, 12 SP3)
+*    Ubuntu (16.04, 17.10)
 
-* _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it_
+_**General Notes:**_
 
-#### Step 1: Install the Dependencies
+* _When following the steps below please use a standard permission user unless otherwise specified._
+* _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 
-* RHEL (7.1, 7.2, 7.3, 7.4)
 
-        sudo yum install -y git make mercurial wget       
+## Step 1: Building and Installing Consul
 
-* SLES (12, 12 SP1, 12 SP2, 12 SP3)
+#### 1) Install dependencies
 
-        sudo zypper install -y git make mercurial wget 
+*    RHEL (7.3, 7.4)
 
-* Ubuntu (16.04, 17.10)
+     ```
+     sudo yum install -y gcc git make tar unzip vim wget zip curl
+     ```
+
+*    SLES (12 SP2, 12 SP3)
+
+     ```
+     sudo zypper install -y gcc git make tar unzip vim wget zip curl 
+     ```
     
-        sudo apt-get update
-        sudo apt-get install -y git make mercurial wget golang-1.9
+*    Ubuntu (16.04, 17.10)
 
+     ```
+     sudo apt-get update
+     sudo apt-get install -y gcc git make tar unzip vim wget zip curl golang-1.9
+     ```
 
-#### Step 2: Build and install Helm
+#### 2) Install Go (For RHEL/SLES) - Instructions for building Go can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go).
+       
+#### 3) Get the source code
 
- * Setup Environment variable and source folder to build the package
-
-        export GOPATH=/<source_root>/
-        export PATH=$GOPATH/bin:$PATH
-        export PATH=/usr/lib/go-1.9/bin:$PATH    # (For Ubuntu only)
-
- * Install glide
- 
-        cd $GOPATH
-        wget https://github.com/Masterminds/glide/releases/download/v0.13.0/glide-v0.13.0-linux-s390x.tar.gz
-        tar -xzf glide-v0.13.0-linux-s390x.tar.gz
-        export PATH=$GOPATH/linux-s390x:$PATH
-
-
- * Download Helm source code
-
-        mkdir -p $GOPATH/src/k8s.io
-        cd $GOPATH/src/k8s.io
-        git clone https://github.com/kubernetes/helm.git
-        cd helm
-        git checkout v2.8.0
-
-
-* Build Helm
-
-        cd $GOPATH/src/k8s.io/helm
-        make bootstrap build
-        export PATH=$GOPATH/src/k8s.io/helm/bin:$PATH
-		
-_**Note:** The build target will compile helm and place it in bin/helm. Tiller is also compiled, and is placed in bin/tiller._
-
-#### Step 3: Testing (Optional)
-
-      
-* Make changes to `$GOPATH/src/k8s.io/helm/Makefile`
-
-```diff
-@@ -82,7 +82,7 @@ docker-build-experimental: check-docker docker-binary docker-binary-rudder
-
- .PHONY: test
- test: build
--test: TESTFLAGS += -race -v
-+test: TESTFLAGS += -v
- test: test-style
- test: test-unit
 ```
-* Run test cases
+export GOPATH=/<source_root>/
+export PATH=$GOPATH/bin:$PATH
+export PATH=/usr/lib/go-1.9/bin:$PATH    # (For Ubuntu only)
+mkdir -p $GOPATH/src/github.com/hashicorp
+cd $GOPATH/src/github.com/hashicorp
+git clone https://github.com/hashicorp/consul.git
+cd consul && git checkout tags/v1.0.6
+go get github.com/mitchellh/gox
 ```
-cd $GOPATH/src/k8s.io/helm/
+
+#### 4) Apply below git patch to add `s390x` support to `$GOPATH/src/github.com/mitchellh/gox` tool:
+
+```
+cd $GOPATH/src/github.com/mitchellh/gox
+git checkout v0.4.0
+wget https://github.com/mitchellh/gox/pull/85.patch
+git am 85.patch
+```
+
+_**Note**: A PR is already created which includes changes mentioned in above patch and expected to get merged in later versions of Consul._
+
+#### 5) Reinstall `gox` tool
+
+```
+cd $GOPATH/src/github.com/mitchellh/
+go get github.com/mitchellh/iochan
+go install ./... 
+```
+
+#### 6) Build consul
+
+```
+cd $GOPATH/src/github.com/hashicorp/consul
+gox -os=linux -arch=s390x -output=s390x/consul
+```
+
+#### 7) Verify build success
+
+```
+cd $GOPATH/src/github.com/hashicorp/consul/s390x/
+./consul
+```
+
+## Step 2: Testing
+#### 1) Run test cases (Optional)
+
+```
+cd $GOPATH/src/github.com/hashicorp/consul/
 make test
 ```
+_**Note:** There are few test case failures which are intermittent and may pass on multiple run._
 
-#### Step 4: Tiller Installation
+## Step 3: Verification 
 
-Tiller, the server portion of Helm, typically runs inside of your Kubernetes cluster. But for development, it can also be run locally, and configured to talk to a remote Kubernetes cluster.
+#### 1) Run Consul Agent
 
-* Running Tiller Locally
+* Start the Consul agent in development mode
+```
+cd $GOPATH/src/github.com/hashicorp/consul/s390x/
+nohup ./consul agent -dev &
+```
 
-        cd $GOPATH/src/k8s.io/helm
-        bin/tiller
-        export HELM_HOST=localhost:44134
-        helm version
-		
-* In-Cluster Installation
+* Check the members of the Consul cluster
+```
+cd $GOPATH/src/github.com/hashicorp/consul/s390x/
+./consul members
+```
+#### 2) Defining and Querying the service through Consul 
 
-	* Prerequisites  
+* Define a service named "web" running on port 80. Additionally, we'll give it a tag we can use as an additional way to query the service:
+```
+cd $GOPATH/src/github.com/hashicorp/consul/s390x/
+sudo mkdir /etc/consul.d
+echo '{"service": {"name": "web", "tags": ["web_service"], "port": 80}}' \
+    | sudo tee /etc/consul.d/web.json
+```
 
-	  You must have Kubernetes installed. At the time of creation of these build instructions Helm was verified using  Kubernetes version 1.8.2.
-	  You should also have a local configured copy of kubectl.
-	  Download Kubernetes binary from [Kubernetes](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG-1.8.md#v182) .
+* Restart the agent, providng the configuration directory
 
+```
+cd $GOPATH/src/github.com/hashicorp/consul/s390x/
+nohup ./consul agent -dev -config-dir=/etc/consul.d &
+```
 
-	* Make changes to `$GOPATH/src/k8s.io/helm/Makefile`
-	 
-	 ```diff
-	 @@ -60,7 +60,7 @@ check-docker:
-	 docker-binary: BINDIR = ./rootfs
-	 docker-binary: GOFLAGS += -a -installsuffix cgo
-	 docker-binary:
-	-       GOOS=linux GOARCH=amd64 CGO_ENABLED=0 $(GO) build -o $(BINDIR)/tiller $(GOFLAGS) -tags '$(TAGS)' -ldflags '$(LDFLAGS)' k8s.io/helm/cmd/tiller
-	+       GOOS=linux GOARCH=s390x CGO_ENABLED=0 $(GO) build -o $(BINDIR)/tiller $(GOFLAGS) -tags '$(TAGS)' -ldflags '$(LDFLAGS)' k8s.io/helm/cmd/tiller
+* Use HTTP API to query services
 
-	 .PHONY: docker-build
-	 docker-build: check-docker docker-binary
-	 ```
+```
+curl http://localhost:8500/v1/catalog/service/web
+```
 
-     * Make changes to `$GOPATH/src/k8s.io/helm/rootfs/Dockerfile`
-	 ```diff
-	 @@ -12,7 +12,7 @@
-	 # See the License for the specific language governing permissions and
-	 # limitations under the License.
+* You will get output similar to this
 
-	-FROM alpine:3.3
-	+FROM s390x/alpine:3.6
+```JSON
+[
+    {
+        "ID": "4bec0f38-0845-b071-1f50-ba41ebd4fe90",
+        "Node": "096395b9eee8",
+        "Address": "127.0.0.1",
+        "Datacenter": "dc1",
+        "TaggedAddresses": {
+            "lan": "127.0.0.1",
+            "wan": "127.0.0.1"
+        },
+        "NodeMeta": {},
+        "ServiceID": "web",
+        "ServiceName": "web",
+        "ServiceTags": [
+            "rails"
+        ],
+        "ServiceAddress": "",
+        "ServicePort": 80,
+        "ServiceEnableTagOverride": false,
+        "CreateIndex": 5,
+        "ModifyIndex": 5
+    }
+]
+```
 
-	 RUN apk update && apk add ca-certificates && rm -rf /var/cache/apk/*
-	 ```
-        
-	 * Create Tiller docker image for s390x
-	 ```bash
-	 cd $GOPATH/src/k8s.io/helm
-	 make docker-build
-	 ```
- 
-	 * Configure Tiller with cluster-admin access
-	 ```
-	 kubectl create clusterrolebinding tiller-cluster-admin \
-	 --clusterrole=cluster-admin \
-	 --serviceaccount=kube-system:default
-	 ```
-	 * Master Isolation
-	
-	   By default, your cluster will not schedule pods on the master for security reasons. If you want to be able to schedule pods on the master
-	``` 
-	   kubectl taint nodes --all node-role.kubernetes.io/master-
-	```
-    
-	 * Install Tiller into your Kubernetes cluster with s390x tiller docker image
-	
-	 ```
-	 helm init --tiller-image gcr.io/kubernetes-helm/tiller:canary
-	 ```
+**_Note:_** To start a consul cluster please refer to this [link](https://www.consul.io/intro/getting-started/join.html)
+### References:
 
-	 _**Note:** Once you have the Helm Client and Tiller successfully installed, you can move on to using Helm to manage charts._
-	
-#### References: 
-https://github.com/kubernetes/helm 
+  [How to write go code](https://golang.org/doc/code.html)  
+  [Building Go for z System](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go)  
+  [Consul Source Code](https://github.com/hashicorp/consul)  
+  [Godeps](https://github.com/tools/godep)  
+  [gox](https://github.com/mitchellh/gox)  
+  [Consul Website](https://www.consul.io/)

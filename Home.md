@@ -31,7 +31,7 @@ _**General Notes:**_
     sudo yum install wget tar make flex zip unzip git vim gcc gcc-c++ libstdc++-* binutils-devel bzip2 which automake autoconf libtool zlib  pkgconfig zlib-devel curl bison glibc* python-setuptools python-setuptools-devel python-devel swig numpy libcurl-devel scipy make
   ```
   
-  Download and install AdoptOpenJDK 9 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk9#s390x_linux)
+    Download and install AdoptOpenJDK 9 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk9#s390x_linux)
     
 
 
@@ -82,7 +82,7 @@ _**General Notes:**_
     sudo zypper install wget tar 
     ```
 	
-	Download and install IBM Java 8 from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
+    Download and install IBM Java 8 from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
 	
   * With OpenJDK
     ```shell
@@ -119,10 +119,10 @@ _**General Notes:**_
   * With AdoptOpenJDK 9
     
     ```shell
-     sudo apt-get update
-     sudo apt-get install wget tar 
+    sudo apt-get update
+    sudo apt-get install wget tar 
     ```
-   Download and install AdoptOpenJDK 9 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk9#s390x_linux)
+    Download and install AdoptOpenJDK 9 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk9#s390x_linux)
   	 
     
 #### 2. Build GCC 7.3.0 (RHEL 6.9 only)

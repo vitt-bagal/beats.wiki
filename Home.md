@@ -1,185 +1,114 @@
-The instructions provided below specify the steps to install Kibana 6.2.2 on Linux on IBM Z for following distributions:
+# Building Elasticsearch
 
-* RHEL (6.9, 7.3, 7.4)
-* SLES (11 SP4, 12 SP2, 12 SP3)
-* Ubuntu (16.04, 17.10, 18.04)
+Below versions of Elasticsearch are available in respective distributions at the time of this recipe creation:
 
-_**General Notes:**_
-* _When following the steps below please use a standard permission user unless otherwise specified._
-* _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
+* Ubuntu 16.04 has `1.7.3`
+* Ubuntu 17.10 has `1.7.5`
 
-## Dependencies:
-   - IBM SDK for Node.js 
-   - Elasticsearch (6.2.2 or later). Refer [this](https://github.com/linux-on-ibm-z/docs/wiki/Building-Elasticsearch) for Elasticsearch
-   - Java 
-
-
-## Building Kibana
-
-#### 1. Use the following commands to obtain dependencies
-
-* RHEL 6.9
-
-  * With IBM SDK
-    ```shell
-    sudo yum install wget tar java-1.8.0-ibm-devel  make flex zip unzip git vim gcc gcc-c++ libstdc++-* binutils-devel bzip2 which automake autoconf libtool zlib  pkgconfig zlib-devel curl bison glibc* python-setuptools python-setuptools-devel python-devel swig numpy libcurl-devel scipy make awk
-    ```
-  
-  * With AdoptOpenJDK 9
-  
-    ```shell
-    sudo yum install wget tar make flex zip unzip git vim gcc gcc-c++ libstdc++-* binutils-devel bzip2 which automake autoconf libtool zlib  pkgconfig zlib-devel curl bison glibc* python-setuptools python-setuptools-devel python-devel swig numpy libcurl-devel scipy make
-    ```
-  
-    Download and install AdoptOpenJDK 9 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk9#s390x_linux)
-    
-
+The instructions provided below specify the steps to build [Elasticsearch](https://www.elastic.co/products/elasticsearch) 6.2.2 on Linux on IBM Z for following distributions:
 * RHEL (7.3, 7.4)
-
-  * With IBM SDK
-    ```shell
-    sudo yum install wget tar java-1.8.0-ibm-devel java-1.8.0-ibm
-    ```
-	
-  * With OpenJDK
-    ```shell
-    sudo yum install wget tar java-1.8.0-openjdk.s390x  java-1.8.0-openjdk-devel.s390x
-    ```
-	
-  * With AdoptOpenJDK 9
-    
-    ```shell
-    sudo yum install -y wget tar 
-    ```
-    
-    Download and install AdoptOpenJDK 9 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk9#s390x_linux)
-
-
-* SLES 11 SP4
-
-  * With IBM SDK 
-   
-    ```shell
-    sudo zypper install awk wget tar   
-    ```
-   
-    Download and install IBM Java 8 from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
-  
-  * With AdoptOpenJDK 9
-  
-    ```shell
-    sudo zypper install awk wget tar wget-openssl1  
-    ```
-    Download and install AdoptOpenJDK 9 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk9#s390x_linux)
-
-
-* SLES (12 SP2, 12 SP3)	
-	
-  * With IBM SDK 
-    
-    ```shell
-    sudo zypper install wget tar 
-    ```
-	
-    Download and install IBM Java 8 from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
-	
-  * With OpenJDK
-    ```shell
-    sudo zypper install wget tar java-1_8_0-openjdk java-1_8_0-openjdk-devel
-    ```	
-	
-  * With AdoptOpenJDK 9
-  
-    ```shell
-    sudo zypper install wget tar 
-    ```
- 
-    Download and install AdoptOpenJDK 9 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk9#s390x_linux)
-  
-    
+* SLES (12 SP2, 12 SP3) 
 * Ubuntu (16.04, 17.10, 18.04)
-  * With IBM SDK
-    
-    ```shell
-    sudo apt-get update
-    sudo apt-get install original-awk wget tar 
-    ```
-    
-    Download and install IBM Java 8 from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
-	 
 
-  * With OpenJDK	
-    
-    ```shell
-    sudo apt-get update
-    sudo apt-get install wget tar openjdk-8-jdk
-    ```
-    
-  * With AdoptOpenJDK 9
-    
-    ```shell
-    sudo apt-get update
-    sudo apt-get install wget tar 
-    ```
-    Download and install AdoptOpenJDK 9 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk9#s390x_linux)
-  	 
-    
-#### 2. Build GCC 7.3.0 (RHEL 6.9 only)
+_**General Notes**_
+* _When following the steps below please use a standard permission user unless otherwise specified._
+* _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writeable directory anywhere you'd like to place it._
+
+## Step 1: Building and installing Elasticsearch
+#### 1.1) Install Build Dependencies
+
+* RHEL (7.3. 7.4)
+
+  ```bash
+  sudo yum install java-1.8.0-openjdk.s390x java-1.8.0-openjdk-devel.s390x unzip curl which git gcc-c++ make automake autoconf libtool libstdc++-static tar wget patch words libXt-devel libX11-devel texinfo ant ant-junit.noarch hostname
+  ```
+ 
+  
+* SLES (12 SP2, 12 SP3 )
+   
+  ```bash
+  sudo zypper install java-1_8_0-openjdk java-1_8_0-openjdk-devel tar wget unzip curl which git tar words gcc-c++ patch libtool automake autoconf ccache xorg-x11-proto-devel xorg-x11-devel alsa-devel cups-devel libffi48-devel libstdc++6-locale glibc-locale libstdc++-devel libXt-devel libX11-devel texinfo ant ant-junit.noarch make net-tools
+  ```
+
+
+* Ubuntu (16.04, 17.10, 18.04)
+ 
+  ```bash  
+  sudo apt-get update
+  sudo apt-get install tar wget unzip curl maven openjdk-8-jdk openjdk-8-jre git make automake autoconf libtool  patch libx11-dev libxt-dev pkg-config texinfo locales-all ant hostname 
+  ```
+
+  
+#### 1.2) Download and install AdoptOpenJDK 9 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk9#s390x_linux)
+
+#### 1.3) Set the environment variable 
+```bash
+unset JAVA_TOOL_OPTIONS
+export LANG="en_US.UTF-8"
+export JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF8"
+export JAVA_HOME=/<path to AdoptOpenJDK 9>/        #  Used for Elasticsearch build 
+export RUNTIME_JAVA_HOME=/<path to OpenJDK 8>/     #  Used for Elasticsearch Tests run 
+export PATH=$JAVA_HOME/bin:$PATH
+export _JAVA_OPTIONS="-Xmx10g"                     
+export ANT_HOME=/usr/share/ant/                    #  for SLES
+export PATH=$ANT_HOME/bin:$PATH                    #  for SLES 
+```
+	
+#### 1.4) Download Elasticsearch source code
 ```bash
 cd /<source_root>/
-wget ftp://gcc.gnu.org/pub/gcc/releases/gcc-7.3.0/gcc-7.3.0.tar.gz
-tar -xvzf gcc-7.3.0.tar.gz
-cd gcc-7.3.0
-./contrib/download_prerequisites
-cd /<source_root>/
-mkdir gccbuild
-cd gccbuild/ 
-../gcc-7.3.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap --disable-multilib
-make && sudo make install
-export PATH=/opt/gcc/bin:$PATH  
-cd /opt/gcc/lib64
-sudo cp /opt/gcc/lib64/libstdc++.so.6 /usr/lib64/libstdc++.so.6
+git clone https://github.com/elastic/elasticsearch
+cd elasticsearch
+git checkout v6.2.2
 ```
-
-#### 3. Set Environment Variables
+	
+#### 1.5) Build the package
 ```bash
-  export JAVA_HOME=<path to java>
-  export PATH=$JAVA_HOME/bin:$PATH 
+cd /<source_root>/elasticsearch
+./gradlew assemble
 ```
-#### 4. Install Node.js
 
-Download Node.js Version `6.12.2` from [here](http://public.dhe.ibm.com/ibmdl/export/pub/systems/cloud/runtimes/nodejs/), follow the instruction to download IBM SDK for Node.js 64-bit version and run the following command to run the installer.
+## Step 2: Testing(Optional)
+	
+#### 2.1) Run Network test cases
+```bash
+cd /<source_root>/elasticsearch
+./gradlew test --continue -Dtests.haltonfailure=false -Dtests.es.node.mode=network 
+```	
+	
+#### 2.2) Run Local test cases
+```bash
+cd /<source_root>/elasticsearch
+./gradlew test --continue -Dtests.haltonfailure=false -Dtests.es.node.mode=local 
+```
+_**Note:** `:modules:lang-painless:test ` test case fails when built with OpenJDK, same failure is observed on Intel x86 and can be ignored._
+	
+_**Note:** If some test case fails with stack overflow error, export `_JAVA_OPTIONS="-Xss1g -Xmx10g"`_
+
+_**Note:** You may resolve some test case failures by increasing the timeout through command promt as follows:_
+```bash
+
+* ./gradlew :core:test -Dtests.seed=EA6105E71255C23E  -Dtests.timeoutSuite=5000000! -Dtests.class=org.elasticsearch.cluster.routing.allocation.BalanceUnbalancedClusterTests -Dtests.method="testRun" -Dtests.security.manager=true -Dtests.locale=ar-BH -Dtests.timezone=America/Cordoba 
+
+* ./gradlew :core:test -Dtests.seed=EA6105E71255C23E -Dtests.timeoutSuite=5000000! -Dtests.class=org.elasticsearch.search.geo.GeoShapeQueryTests -Dtests.method="testContainsShapeQuery" -Dtests.security.manager=true -Dtests.locale=sq -Dtests.timezone=Europe/Sarajevo
+	
+```
+
+## Step 3: Starting Elastic Search Server
 
 ```bash
-chmod +x ibm-6.12.2.0-node-v6.12.2-linux-s390x.bin
-./ibm-6.12.2.0-node-v6.12.2-linux-s390x.bin
-```
-Follow screen instruction to install `Node.js` to a folder (for example, `IBM_NODE_HOME`).
-
-#### 5. Get Kibana release package and extract
-```bash
-cd /<source_root>/
-wget https://artifacts.elastic.co/downloads/kibana/kibana-6.2.2-linux-x86_64.tar.gz
-tar xvf kibana-6.2.2-linux-x86_64.tar.gz
+cd /<source_root>/elasticsearch
+sudo tar -C /usr/share/ -xf  distribution/tar/build/distributions/elasticsearch-6.2.2-SNAPSHOT.tar.gz
+sudo mv /usr/share/elasticsearch-6.2.2-SNAPSHOT /usr/share/elasticsearch
+sudo /usr/sbin/groupadd [username]                                # If group is not already created
+sudo chown [username]:[username] -R /usr/share/elasticsearch
+/usr/share/elasticsearch/bin/elasticsearch --version 
+/usr/share/elasticsearch/bin/elasticsearch 
 ```
 
-#### 6. Replace Node.js in the package with the installed IBM SDK for Node.js.
-```bash
-cd /<source_root>/kibana-6.2.2-linux-x86_64
-mv node node_old         # rename the node
-ln -s <IBM_NODE_HOME>/ibm/node  node
-```
+_**Note:**  Elastic Search needs to be run by a non-root user which has standard permission rights, hence we have changed the owner in the above step_
 
-This creates a new folder `node` that links to installed IBM Node.js.
+_**Note:**  Click [here](https://www.elastic.co/downloads/elasticsearch) to know more about starting the Elasticsearch service._
 
-#### 7. Start Kibana
-Now Kibana is ready to execute, make sure an Elasticsearch instance is running, and update the Kibana configuration file `config/kibana.yml`  to set `elasticsearch.url` to the Elasticsearch host.
-```bash
-cd /<source_root>/kibana-6.2.2-linux-x86_64
-bin/kibana     # start Kibana
-```
-
-Open your browser and go to http://localhost:5601 to make sure Kibana works.
-
-## References
-[Kibana](https://www.elastic.co/downloads/kibana)
+## References:
+https://www.elastic.co/downloads/elasticsearch

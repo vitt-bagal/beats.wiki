@@ -1,174 +1,186 @@
-### Building Consul
+The instructions provided below specify the steps to install Kibana 6.2.2 on Linux on IBM Z for following distributions:
 
-
-The following version of Consul are available in the respective distribution at the time of creation of these build instructions:
-
-* Ubuntu (17.10) has `0.6.4`
-
-The instructions provided below specify the steps to build Consul v1.0.6 on Linux on IBM Z for following distributions:  
-
-*    RHEL (7.3, 7.4)
-*    SLES (12 SP2, 12 SP3)
-*    Ubuntu (16.04, 17.10)
+* RHEL (6.9, 7.3, 7.4)
+* SLES (11 SP4, 12 SP2, 12 SP3)
+* Ubuntu (16.04, 17.10, 18.04)
 
 _**General Notes:**_
-
 * _When following the steps below please use a standard permission user unless otherwise specified._
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 
+## Dependencies:
+   - IBM SDK for Node.js 
+   - Elasticsearch (6.2.2 or later). Refer [this](https://github.com/linux-on-ibm-z/docs/wiki/Building-Elasticsearch) for Elasticsearch
+   - Java 
 
-## Step 1: Building and Installing Consul
 
-#### 1) Install dependencies
+## Building Kibana
 
-*    RHEL (7.3, 7.4)
+#### 1. Use the following commands to obtain dependencies
 
-     ```
-     sudo yum install -y gcc git make tar unzip vim wget zip curl
-     ```
+* RHEL 6.9
 
-*    SLES (12 SP2, 12 SP3)
-
-     ```
-     sudo zypper install -y gcc git make tar unzip vim wget zip curl 
-     ```
+  * With IBM SDK
+  ```shell
+  sudo yum install wget tar java-1.8.0-ibm-devel  make flex zip unzip git vim gcc gcc-c++ libstdc++-* binutils-devel bzip2 which automake autoconf libtool zlib  pkgconfig zlib-devel curl bison glibc* python-setuptools python-setuptools-devel python-devel swig numpy libcurl-devel scipy make awk
+  ```
+  
+  * With AdoptOpenJDK 9
+  
+  ```shell
+    sudo yum install wget tar make flex zip unzip git vim gcc gcc-c++ libstdc++-* binutils-devel bzip2 which automake autoconf libtool zlib  pkgconfig zlib-devel curl bison glibc* python-setuptools python-setuptools-devel python-devel swig numpy libcurl-devel scipy make
+  ```
+  
+  Download and install AdoptOpenJDK 9 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk9#s390x_linux)
     
-*    Ubuntu (16.04, 17.10)
 
-     ```
+
+* RHEL (7.3, 7.4)
+
+  * With IBM SDK
+    ```shell
+    sudo yum install wget tar java-1.8.0-ibm-devel java-1.8.0-ibm
+    ```
+	
+  * With OpenJDK
+    ```shell
+    sudo yum install wget tar java-1.8.0-openjdk.s390x  java-1.8.0-openjdk-devel.s390x
+    ```
+	
+  * With AdoptOpenJDK 9
+    
+    ```shell
+    sudo yum install -y wget tar 
+    ```
+    
+    Download and install AdoptOpenJDK 9 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk9#s390x_linux)
+
+
+* SLES 11 SP4
+
+  * With IBM SDK 
+   
+    ```shell
+    sudo zypper install awk wget tar   
+    ```
+   
+    Download and install IBM Java 8 from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
+  
+  * With AdoptOpenJDK 9
+  
+    ```shell
+    sudo zypper install awk wget tar wget-openssl1  
+    ```
+    Download and install AdoptOpenJDK 9 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk9#s390x_linux)
+
+
+* SLES (12 SP2, 12 SP3)	
+	
+  * With IBM SDK 
+    
+    ```shell
+    sudo zypper install wget tar 
+    ```
+	
+	Download and install IBM Java 8 from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
+	
+  * With OpenJDK
+    ```shell
+    sudo zypper install wget tar java-1_8_0-openjdk java-1_8_0-openjdk-devel
+    ```	
+	
+  * With AdoptOpenJDK 9
+  
+    ```shell
+    sudo zypper install wget tar 
+    ```
+ 
+    Download and install AdoptOpenJDK 9 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk9#s390x_linux)
+  
+    
+* Ubuntu (16.04, 17.10, 18.04)
+  * With IBM SDK
+    
+    ```shell
+    sudo apt-get update
+    sudo apt-get install original-awk wget tar 
+    ```
+    
+    Download and install IBM Java 8 from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
+	 
+
+  * With OpenJDK	
+    
+    ```shell
+    sudo apt-get update
+    sudo apt-get install wget tar openjdk-8-jdk
+    ```
+    
+  * With AdoptOpenJDK 9
+    
+    ```shell
      sudo apt-get update
-     sudo apt-get install -y gcc git make tar unzip vim wget zip curl golang-1.9
-     ```
-
-#### 2) Install Go (For RHEL/SLES) - Instructions for building Go can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go).
-       
-#### 3) Get the source code
-
-```
-export GOPATH=/<source_root>/
-export PATH=$GOPATH/bin:$PATH
-export PATH=/usr/lib/go-1.9/bin:$PATH    # (For Ubuntu only)
-mkdir -p $GOPATH/src/github.com/hashicorp
-cd $GOPATH/src/github.com/hashicorp
-git clone https://github.com/hashicorp/consul.git
-cd consul && git checkout tags/v1.0.6
-go get github.com/mitchellh/gox
-```
-
-#### 4) Apply below git patch to add `s390x` support to `$GOPATH/src/github.com/mitchellh/gox` tool:
-
-```
-cd $GOPATH/src/github.com/mitchellh/gox
-git checkout v0.4.0
-wget https://github.com/mitchellh/gox/pull/85.patch
-git am 85.patch
+     sudo apt-get install wget tar 
+    ```
+   Download and install AdoptOpenJDK 9 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk9#s390x_linux)
+  	 
+    
+#### 2. Build GCC 7.3.0 (RHEL 6.9 only)
+```bash
+cd /<source_root>/
+wget ftp://gcc.gnu.org/pub/gcc/releases/gcc-7.3.0/gcc-7.3.0.tar.gz
+tar -xvzf gcc-7.3.0.tar.gz
+cd gcc-7.3.0
+./contrib/download_prerequisites
+cd /<source_root>/
+mkdir gccbuild
+cd gccbuild/ 
+../gcc-7.3.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap --disable-multilib
+make && sudo make install
+export PATH=/opt/gcc/bin:$PATH  
+cd /opt/gcc/lib64
+sudo cp /opt/gcc/lib64/libstdc++.so.6 /usr/lib64/libstdc++.so.6
 ```
 
-_**Note**: A PR is already created which includes changes mentioned in above patch and expected to get merged in later versions of Consul._
-
-#### 5) Reinstall `gox` tool
-
+#### 3. Set Environment Variables
+```bash
+  export JAVA_HOME=<path to java>
+  export PATH=$JAVA_HOME/bin:$PATH 
 ```
-cd $GOPATH/src/github.com/mitchellh/
-go get github.com/mitchellh/iochan
-go install ./... 
-```
+#### 4. Install Node.js
 
-#### 6) Build consul
+Download Node.js Version `6.12.2` from [here](http://public.dhe.ibm.com/ibmdl/export/pub/systems/cloud/runtimes/nodejs/), follow the instruction to download IBM SDK for Node.js 64-bit version and run the following command to run the installer.
 
+```bash
+chmod +x ibm-6.12.2.0-node-v6.12.2-linux-s390x.bin
+./ibm-6.12.2.0-node-v6.12.2-linux-s390x.bin
 ```
-cd $GOPATH/src/github.com/hashicorp/consul
-gox -os=linux -arch=s390x -output=s390x/consul
-```
+Follow screen instruction to install `Node.js` to a folder (for example, `IBM_NODE_HOME`).
 
-#### 7) Verify build success
-
-```
-cd $GOPATH/src/github.com/hashicorp/consul/s390x/
-./consul
+#### 5. Get Kibana release package and extract
+```bash
+cd /<source_root>/
+wget https://artifacts.elastic.co/downloads/kibana/kibana-6.2.2-linux-x86_64.tar.gz
+tar xvf kibana-6.2.2-linux-x86_64.tar.gz
 ```
 
-## Step 2: Testing
-#### 1) Run test cases (Optional)
-
-```
-cd $GOPATH/src/github.com/hashicorp/consul/
-make test
-```
-_**Note:** There are few test case failures which are intermittent and may pass on multiple run._
-
-## Step 3: Verification 
-
-#### 1) Run Consul Agent
-
-* Start the Consul agent in development mode
-```
-cd $GOPATH/src/github.com/hashicorp/consul/s390x/
-nohup ./consul agent -dev &
+#### 6. Replace Node.js in the package with the installed IBM SDK for Node.js.
+```bash
+cd /<source_root>/kibana-6.2.2-linux-x86_64
+mv node node_old         # rename the node
+ln -s <IBM_NODE_HOME>/ibm/node  node
 ```
 
-* Check the members of the Consul cluster
-```
-cd $GOPATH/src/github.com/hashicorp/consul/s390x/
-./consul members
-```
-#### 2) Defining and Querying the service through Consul 
+This creates a new folder `node` that links to installed IBM Node.js.
 
-* Define a service named "web" running on port 80. Additionally, we'll give it a tag we can use as an additional way to query the service:
-```
-cd $GOPATH/src/github.com/hashicorp/consul/s390x/
-sudo mkdir /etc/consul.d
-echo '{"service": {"name": "web", "tags": ["web_service"], "port": 80}}' \
-    | sudo tee /etc/consul.d/web.json
+#### 7. Start Kibana
+Now Kibana is ready to execute, make sure an Elasticsearch instance is running, and update the Kibana configuration file `config/kibana.yml`  to set `elasticsearch.url` to the Elasticsearch host.
+```bash
+cd /<source_root>/kibana-6.2.2-linux-x86_64
+bin/kibana     # start Kibana
 ```
 
-* Restart the agent, providng the configuration directory
+Open your browser and go to http://localhost:5601 to make sure Kibana works.
 
-```
-cd $GOPATH/src/github.com/hashicorp/consul/s390x/
-nohup ./consul agent -dev -config-dir=/etc/consul.d &
-```
-
-* Use HTTP API to query services
-
-```
-curl http://localhost:8500/v1/catalog/service/web
-```
-
-* You will get output similar to this
-
-```JSON
-[
-    {
-        "ID": "4bec0f38-0845-b071-1f50-ba41ebd4fe90",
-        "Node": "096395b9eee8",
-        "Address": "127.0.0.1",
-        "Datacenter": "dc1",
-        "TaggedAddresses": {
-            "lan": "127.0.0.1",
-            "wan": "127.0.0.1"
-        },
-        "NodeMeta": {},
-        "ServiceID": "web",
-        "ServiceName": "web",
-        "ServiceTags": [
-            "rails"
-        ],
-        "ServiceAddress": "",
-        "ServicePort": 80,
-        "ServiceEnableTagOverride": false,
-        "CreateIndex": 5,
-        "ModifyIndex": 5
-    }
-]
-```
-
-**_Note:_** To start a consul cluster please refer to this [link](https://www.consul.io/intro/getting-started/join.html)
-### References:
-
-  [How to write go code](https://golang.org/doc/code.html)  
-  [Building Go for z System](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go)  
-  [Consul Source Code](https://github.com/hashicorp/consul)  
-  [Godeps](https://github.com/tools/godep)  
-  [gox](https://github.com/mitchellh/gox)  
-  [Consul Website](https://www.consul.io/)
+## References
+[Kibana](https://www.elastic.co/downloads/kibana)

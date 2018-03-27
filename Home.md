@@ -20,14 +20,14 @@ _**General Notes**_
 * RHEL (7.3. 7.4)
 
   ```bash
-  sudo yum install java-1.8.0-openjdk.s390x java-1.8.0-openjdk-devel.s390x unzip curl which git gcc-c++ make automake autoconf libtool libstdc++-static tar wget patch words libXt-devel libX11-devel texinfo ant ant-junit.noarch hostname
+  sudo yum install unzip curl which git gcc-c++ make automake autoconf libtool libstdc++-static tar wget patch words libXt-devel libX11-devel texinfo ant ant-junit.noarch hostname
   ```
  
   
-* SLES (12 SP2, 12 SP3 )
+* SLES (12 SP2, 12 SP3)
    
   ```bash
-  sudo zypper install java-1_8_0-openjdk java-1_8_0-openjdk-devel tar wget unzip curl which git tar words gcc-c++ patch libtool automake autoconf ccache xorg-x11-proto-devel xorg-x11-devel alsa-devel cups-devel libffi48-devel libstdc++6-locale glibc-locale libstdc++-devel libXt-devel libX11-devel texinfo ant ant-junit.noarch make net-tools
+  sudo zypper install tar wget unzip curl which git tar words gcc-c++ patch libtool automake autoconf ccache xorg-x11-proto-devel xorg-x11-devel alsa-devel cups-devel libffi48-devel libstdc++6-locale glibc-locale libstdc++-devel libXt-devel libX11-devel texinfo ant ant-junit.noarch make net-tools
   ```
 
 
@@ -35,7 +35,7 @@ _**General Notes**_
  
   ```bash  
   sudo apt-get update
-  sudo apt-get install tar wget unzip curl maven openjdk-8-jdk openjdk-8-jre git make automake autoconf libtool  patch libx11-dev libxt-dev pkg-config texinfo locales-all ant hostname 
+  sudo apt-get install tar wget unzip curl maven git make automake autoconf libtool  patch libx11-dev libxt-dev pkg-config texinfo locales-all ant hostname 
   ```
 
   
@@ -46,8 +46,7 @@ _**General Notes**_
 unset JAVA_TOOL_OPTIONS
 export LANG="en_US.UTF-8"
 export JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF8"
-export JAVA_HOME=/<path to AdoptOpenJDK 9>/        #  Used for Elasticsearch build 
-export RUNTIME_JAVA_HOME=/<path to OpenJDK 8>/     #  Used for Elasticsearch Tests run 
+export JAVA_HOME=/<path to AdoptOpenJDK 9>/        
 export PATH=$JAVA_HOME/bin:$PATH
 export _JAVA_OPTIONS="-Xmx10g"                     
 export ANT_HOME=/usr/share/ant/                    #  for SLES
@@ -81,18 +80,22 @@ cd /<source_root>/elasticsearch
 cd /<source_root>/elasticsearch
 ./gradlew test --continue -Dtests.haltonfailure=false -Dtests.es.node.mode=local 
 ```
-_**Note:** `:modules:lang-painless:test ` test case fails when built with OpenJDK, same failure is observed on Intel x86 and can be ignored._
+
+
+* `:modules:lang-painless:test ` test case fails when RUNTIME_JAVA_HOME is set to OpenJDK8, same failure is observed on Intel x86 and can be ignored.
 	
-_**Note:** If some test case fails with stack overflow error, export `_JAVA_OPTIONS="-Xss1g -Xmx10g"`_
+* If some test case fails with stack overflow error, export `_JAVA_OPTIONS="-Xss1g -Xmx10g"`
 
-_**Note:** You may resolve some test case failures by increasing the timeout through command promt as follows:_
-```bash
+* You may resolve some test case failures by increasing the timeout through command promt as follows:
 
-* ./gradlew :core:test -Dtests.seed=EA6105E71255C23E  -Dtests.timeoutSuite=5000000! -Dtests.class=org.elasticsearch.cluster.routing.allocation.BalanceUnbalancedClusterTests -Dtests.method="testRun" -Dtests.security.manager=true -Dtests.locale=ar-BH -Dtests.timezone=America/Cordoba 
+   ```bash 
+   ./gradlew :core:test -Dtests.seed=EA6105E71255C23E  -Dtests.timeoutSuite=5000000! -Dtests.class=org.elasticsearch.cluster.routing.allocation.BalanceUnbalancedClusterTests -Dtests.method="testRun" -Dtests.security.manager=true -Dtests.locale=ar-BH -Dtests.timezone=America/Cordoba
+    ```
+   ```bash 
+   ./gradlew :core:test -Dtests.seed=EA6105E71255C23E -Dtests.timeoutSuite=5000000! -Dtests.class=org.elasticsearch.search.geo.GeoShapeQueryTests -Dtests.method="testContainsShapeQuery" -Dtests.security.manager=true -Dtests.locale=sq -Dtests.timezone=Europe/Sarajevo	
+   ```
 
-* ./gradlew :core:test -Dtests.seed=EA6105E71255C23E -Dtests.timeoutSuite=5000000! -Dtests.class=org.elasticsearch.search.geo.GeoShapeQueryTests -Dtests.method="testContainsShapeQuery" -Dtests.security.manager=true -Dtests.locale=sq -Dtests.timezone=Europe/Sarajevo
-	
-```
+_**Note:** To execute tests with with `JDK8`, Install `OpenJDK8` & set `RUNTIME_JAVA_HOME`. Then execute commands mentioned in `Step 2: Testing`._
 
 ## Step 3: Starting Elastic Search Server
 

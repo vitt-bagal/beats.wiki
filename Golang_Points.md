@@ -1,0 +1,94 @@
+```shell
+Every Go program is made up of packages.
+Programs start running in package main.
+
+good style to use the factored import statement like
+import (
+	"fmt"
+	"math"
+)
+
+instead of 
+ 
+import "fmt"
+import "math"
+
+In Go, a name is exported if it begins with a capital letter. eg. Pi, which is exported from the math package.i.e.
+math.Pi
+When importing a package, you can refer only to its exported names. Any "unexported" names are not accessible from outside the package.
+
+When two or more consecutive named function parameters share a type, you can omit the type from all but the last.
+In this example, we shortened
+x int, y int
+to
+x, y int
+
+Go's return values may be named. If so, they are treated as variables defined at the top of the function.
+These names should be used to document the meaning of the return values.
+A return statement without arguments returns the named return values. This is known as a "naked" return.
+Naked return statements should be used only in short functions, as with the example shown here. They can harm readability in longer functions.
+func split(sum int) (x, y int) {
+	x = sum * 4 / 9
+	y = sum - x
+	return
+}
+
+If an initializer is present, the type can be omitted; the variable will take the type of the initializer.
+var c = 10
+
+Outside a function, every statement begins with a keyword (var, func, and so on) and so the := construct is not available
+
+The int, uint, and uintptr types are usually 32 bits wide on 32-bit systems and 64 bits wide on 64-bit systems. When you need an integer value you should use int unless you have a specific reason to use a sized or unsigned integer type.
+byte // alias for uint8
+rune // alias for int32
+     // represents a Unicode code point
+
+When declaring a variable without specifying an explicit type (either by using the := syntax or var = expression syntax), the variable's type is inferred from the value on the right hand side.
+When the right hand side of the declaration is typed, the new variable is of that same type:
+var i int
+j := i // j is an int
+
+Constants are declared like variables, but with the const keyword.
+Constants can be character, string, boolean, or numeric values.
+Constants cannot be declared using the := syntax.
+
+Go does not have classes. However, you can define methods on types.
+A method is a function with a special receiver argument.
+The receiver appears in its own argument list between the func keyword and the method name.
+You can declare a method on non-struct types, too.
+In this example we see a numeric type MyFloat with an Abs method.
+You can only declare a method with a receiver whose type is defined in the same package as the method. You cannot declare a method with a receiver whose type is defined in another package (which includes the built-in types such as int).
+type MyFloat float64
+
+func (f MyFloat) Abs() float64 {
+	if f < 0 {
+		return float64(-f)
+	}
+	return float64(f)
+}
+
+func main() {
+	f := MyFloat(-math.Sqrt2)
+	fmt.Println(f.Abs())
+}
+
+functions with a pointer argument must take a pointer:
+var v Vertex
+ScaleFunc(v, 5)  // Compile error!
+ScaleFunc(&v, 5) // OK
+while methods with pointer receivers take either a value or a pointer as the receiver when they are called:
+var v Vertex
+v.Scale(5)  // OK
+p := &v
+p.Scale(10) // OK
+
+Functions that take a value argument must take a value of that specific type:
+var v Vertex
+fmt.Println(AbsFunc(v))  // OK
+fmt.Println(AbsFunc(&v)) // Compile error!
+while methods with value receivers take either a value or a pointer as the receiver when they are called:
+var v Vertex
+fmt.Println(v.Abs()) // OK
+p := &v
+fmt.Println(p.Abs()) // OK
+```

@@ -91,4 +91,60 @@ var v Vertex
 fmt.Println(v.Abs()) // OK
 p := &v
 fmt.Println(p.Abs()) // OK
+
+In general, all methods on a given type should have either value or pointer receivers, but not a mixture of both.
+
+A nil interface value holds neither value nor concrete type.
+Calling a method on a nil interface is a run-time error because there is no type inside the interface tuple to indicate which concrete method to call.
+package main
+
+import "fmt"
+
+type I interface {
+	M()
+}
+
+func main() {
+	var i I
+	describe(i)
+	i.M()
+}
+
+func describe(i I) {
+	fmt.Printf("(%v, %T)\n", i, i)
+}
+o/p : 
+(<nil>, <nil>)
+panic: runtime error: invalid memory address or nil pointer dereference
+[signal SIGSEGV: segmentation violation code=0xffffffff addr=0x0 pc=0xd8d04]
+
+The interface type that specifies zero methods is known as the empty interface:
+interface{}
+An empty interface may hold values of any type. (Every type implements at least zero methods.)
+Empty interfaces are used by code that handles values of unknown type. For example, fmt.Print takes any number of arguments of type interface{}.
+
+One of the most ubiquitous interfaces is Stringer defined by the fmt package.
+type Stringer interface {
+    String() string
+}
+A Stringer is a type that can describe itself as a string. The fmt package (and many others) look for this interface to print values.
+type IPAddr [4]byte
+
+// TODO: Add a "String() string" method to IPAddr.
+func (ip IPAddr) String() string {
+	return fmt.Sprintf("\"%v.%v.%v.%v\"",ip[0],ip[1],ip[2],ip[3])
+}
+
+func main() {
+	hosts := map[string]IPAddr{
+		"loopback":  {127, 0, 0, 1},
+		"googleDNS": {8, 8, 8, 8},
+	}
+	for name, ip := range hosts {
+		fmt.Printf("%v: %v\n", name, ip)
+	}
+}
+o/p:
+loopback: "127.0.0.1"
+googleDNS: "8.8.8.8"
 ```

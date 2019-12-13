@@ -2,9 +2,9 @@
 
 The instructions provided below specify the steps to build Apache Spark version 2.4.4 in Standalone Mode on Linux on IBM Z for the following distributions:
 
-* RHEL (7.5, 7.6, 7.7)
-* SLES (12 SP4, 15, 15 SP1)
-* Ubuntu (16.04, 18.04, 19.10)
+* RHEL (7.6, 7.7)
+* SLES 12 SP4
+* Ubuntu (16.04, 18.04)
 
 _**General Notes:**_ 	 
 * _When following the steps below please use a standard permission user unless otherwise specified._
@@ -33,7 +33,7 @@ If the build completes successfully, go to STEP 4. In case of error, check logs 
 ```bash
 export SOURCE_ROOT=/<source_root>/
 ```
-* RHEL (7.5, 7.6, 7.7)
+* RHEL (7.6, 7.7)
 
  	```bash
 	sudo yum groupinstall -y 'Development Tools' 
@@ -43,12 +43,9 @@ export SOURCE_ROOT=/<source_root>/
 	 
      * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u232-b09_openj9-0.17.0)
 
-  * With IBM SDK
- 	 
-    * Download and Install IBM SDK from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
 
 	 
-* SLES (12 SP4, 15, 15 SP1)
+* SLES (12 SP4, 15 SP1)
 
  	```bash
 	sudo zypper install -y wget tar git libtool autoconf gcc make  gcc-c++ zip unzip gzip gawk cmake patch
@@ -57,10 +54,6 @@ export SOURCE_ROOT=/<source_root>/
 	* With AdoptOpenJDK 9
 	 
       * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u232-b09_openj9-0.17.0)
-
-  * With IBM SDK
- 	 
-    * Download and Install IBM SDK from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
 
   * Install maven	
 	```bash
@@ -78,16 +71,24 @@ export SOURCE_ROOT=/<source_root>/
 	 
      * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u232-b09_openj9-0.17.0)
 
-  * With IBM SDK
- 	 
-    * Download and Install IBM SDK from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
-
 
 ##### 2.2) Build LevelDB JNI
 	
 * Download and configure Snappy     
-  
+
+   * Install cmake (Only for RHEL)  
     ```bash
+    cd $SOURCE_ROOT
+    sudo yum install -y gcc gcc-c++ openssl-devel		
+	wget https://cmake.org/files/v3.7/cmake-3.7.2.tar.gz
+	tar xzf cmake-3.7.2.tar.gz
+	cd cmake-3.7.2
+	./configure
+	make && sudo make install
+	sudo ln -s `which cmake` /bin/cmake
+    ``` 
+
+ ```bash
     cd $SOURCE_ROOT
 	wget https://github.com/google/snappy/archive/1.1.7.tar.gz
 	tar -xvf 1.1.7.tar.gz
@@ -100,7 +101,7 @@ export SOURCE_ROOT=/<source_root>/
 	sudo make install
     ```
 
- * Download the source code for LevelDB and LevelDB JNI
+* Download the source code for LevelDB and LevelDB JNI
 
     ```bash
     cd $SOURCE_ROOT
@@ -108,7 +109,7 @@ export SOURCE_ROOT=/<source_root>/
     git clone -b leveldbjni-1.8-s390x https://github.com/linux-on-ibm-z/leveldbjni.git
     ```
 
-  * Set the environment variables
+* Set the environment variables
 
     ```bash
     export JAVA_HOME=/<path to JDK>/
@@ -120,7 +121,7 @@ export SOURCE_ROOT=/<source_root>/
     export CPLUS_INCLUDE_PATH=${LIBRARY_PATH}
     ```            
 
-  * Apply the LevelDB patch
+* Apply the LevelDB patch
 
     ```bash
     cd ${LEVELDB_HOME}
@@ -128,7 +129,7 @@ export SOURCE_ROOT=/<source_root>/
 	make libleveldb.a
     ```
 
- * Build the jar file 
+* Build the jar file 
 
    ```bash
    cd ${LEVELDBJNI_HOME}
@@ -139,13 +140,13 @@ export SOURCE_ROOT=/<source_root>/
    
 ##### 2.3) Build ZSTD JNI 
 
-* RHEL (7.5, 7.6, 7.7)
+* RHEL (7.6, 7.7)
 ```bash
 curl https://bintray.com/sbt/rpm/rpm | sudo tee /etc/yum.repos.d/bintray-sbt-rpm.repo
 sudo yum install -y sbt
 ```
 
-* SLES (12 SP4, 15, 15 SP1)
+* SLES 12 SP4
 ```bash
 cd $SOURCE_ROOT
 wget https://piccolo.link/sbt-1.2.8.zip
@@ -153,7 +154,7 @@ unzip sbt-1.2.8.zip
 export PATH=$PATH:$SOURCE_ROOT/sbt/bin/
 ```
 
-* Ubuntu (16.04, 18.04, 19.10)
+* Ubuntu (16.04, 18.04)
 ```bash
 echo "deb https://dl.bintray.com/sbt/debian /" | sudo tee -a /etc/apt/sources.list.d/sbt.list
 sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv 2EE0EA64E40A89B84B2DF73499E82A75642AC823
@@ -173,7 +174,6 @@ export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$SOURCE_ROOT/zstd-jni/target/classes/lin
 ##### 2.4) Set Environment Variables
 ```bash
 export MAVEN_OPTS="-Xmx3g -XX:ReservedCodeCacheSize=1024m"
-export HADOOP_USER_NAME="hadoop" ( IBM SDK only )
 ulimit -s unlimited
 ulimit -n 999999
 ```
@@ -310,7 +310,7 @@ git checkout v2.4.4
   patch --ignore-whitespace core/src/test/scala/org/apache/spark/metrics/sink/StatsdSinkSuite.scala < StatsdSinkSuite.scala.diff
   ```
 
-* Test case failures from `UnsafeMapSuite` can be resolved by applying below patch `UnsafeMapSuite.scala.patch`
+* Test case failures from `UnsafeMapSuite` can be resolved by applying below patch `UnsafeMapSuite.scala.diff`
 
 ```diff 
 --- sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/util/UnsafeMapSuite.scala 2019-12-12 02:20:58.163522751 -0500
@@ -340,7 +340,7 @@ git checkout v2.4.4
 ```
 	Apply patch using below command:
   ```bash
-  patch --ignore-whitespace sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/util/UnsafeMapSuite.scala < UnsafeMapSuite.scala.patch
+  patch --ignore-whitespace sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/util/UnsafeMapSuite.scala < UnsafeMapSuite.scala.diff
   ```  
 * Test cases from `HIVE` and `SQL` module fail with a known issue. To avoid running those test move the related files using the commands given below.
 
@@ -357,18 +357,6 @@ mv sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/OrcHadoopFsRelationSuit
 mv sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/HiveOrcPartitionDiscoverySuite.scala sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/HiveOrcPartitionDiscoverySuite.scala.orig
 mv sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/HiveOrcSourceSuite.scala sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/HiveOrcSourceSuite.scala.orig
 mv sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/OrcReadBenchmark.scala sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/OrcReadBenchmark.scala.orig
-```
-
-* Use below command to fix warning `ng: cannot execute binary file: Exec format error` while running test cases 
-
-```bash
-mkdir -p $SOURCE_ROOT/spark/build/zinc-0.3.15/bin/ng/linux32
-cd $SOURCE_ROOT/
-git clone https://github.com/typesafehub/zinc.git
-cd zinc && git checkout v0.3.15
-cd nailgun/
-make ng
-cp ng $SOURCE_ROOT/spark/build/zinc-0.3.15/bin/ng/linux32/ng
 ```
 
 ```bash

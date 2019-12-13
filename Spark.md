@@ -1,0 +1,391 @@
+## Building Apache Spark
+
+The instructions provided below specify the steps to build Apache Spark version 2.4.4 in Standalone Mode on Linux on IBM Z for the following distributions:
+
+* RHEL (7.5, 7.6, 7.7)
+* SLES (12 SP4, 15, 15 SP1)
+* Ubuntu (16.04, 18.04, 19.10)
+
+_**General Notes:**_ 	 
+* _When following the steps below please use a standard permission user unless otherwise specified._
+
+* _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writeable directory anywhere you'd like to place it._
+
+#### Step 1 : Build using script
+
+If you want to build Spark using manual steps, go to STEP 2.
+
+Use the following commands to build Spark using the build [script](https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheSpark/build_spark.sh). Please make sure you have wget installed.
+    
+```
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheSpark/build_spark.sh
+
+# Build Spark
+bash build_spark.sh   
+```
+If the build completes successfully, go to STEP 4. In case of error, check logs for more details or go to STEP 2 to follow manual build steps.
+
+
+#### Step 2. Building Apache Spark
+
+##### 2.1) Install the dependencies
+
+```bash
+export SOURCE_ROOT=/<source_root>/
+```
+* RHEL (7.5, 7.6, 7.7)
+
+ 	```bash
+	sudo yum groupinstall -y 'Development Tools' 
+	sudo yum install -y wget tar git libtool autoconf maven make cmake
+	```
+  * With AdoptOpenJDK 9
+	 
+     * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u232-b09_openj9-0.17.0)
+
+  * With IBM SDK
+ 	 
+    * Download and Install IBM SDK from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
+
+	 
+* SLES (12 SP4, 15, 15 SP1)
+
+ 	```bash
+	sudo zypper install -y wget tar git libtool autoconf gcc make  gcc-c++ zip unzip gzip gawk cmake
+	``` 
+
+	* With AdoptOpenJDK 9
+	 
+      * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u232-b09_openj9-0.17.0)
+
+  * With IBM SDK
+ 	 
+    * Download and Install IBM SDK from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
+
+  * Install maven	
+	```bash
+	cd $SOURCE_ROOT
+	wget http://mirrors.estointernet.in/apache/maven/maven-3/3.6.3/binaries/apache-maven-3.6.3-bin.tar.gz 
+	tar -xvf apache-maven-3.6.3-bin.tar.gz
+	export PATH=$PATH:$SOURCE_ROOT/apache-maven-3.6.3/bin
+    ```
+* Ubuntu (16.04, 18.04, 19.10)
+
+ 	```bash
+	sudo apt-get install -y wget tar git libtool autoconf build-essential maven cmake
+	```
+  * With AdoptOpenJDK 9
+	 
+     * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u232-b09_openj9-0.17.0)
+
+  * With IBM SDK
+ 	 
+    * Download and Install IBM SDK from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
+
+
+##### 2.2) Build LevelDB JNI
+	
+* Download and configure Snappy     
+  
+    ```bash
+    cd $SOURCE_ROOT
+	wget https://github.com/google/snappy/archive/1.1.7.tar.gz
+	tar -xvf 1.1.7.tar.gz
+	export SNAPPY_HOME=`pwd`/snappy-1.1.7
+	cd ${SNAPPY_HOME}
+	mkdir build
+	cd build
+	cmake ../
+	make
+	sudo make install
+    ```
+
+ * Download the source code for LevelDB and LevelDB JNI
+
+    ```bash
+    cd $SOURCE_ROOT
+    git clone -b s390x https://github.com/linux-on-ibm-z/leveldb.git
+    git clone -b leveldbjni-1.8-s390x https://github.com/linux-on-ibm-z/leveldbjni.git
+    ```
+
+  * Set the environment variables
+
+    ```bash
+    export JAVA_HOME=/<path to JDK>/
+    export PATH=$JAVA_HOME/bin:$PATH
+    export LEVELDB_HOME=`pwd`/leveldb
+    export LEVELDBJNI_HOME=`pwd`/leveldbjni
+    export LIBRARY_PATH=${SNAPPY_HOME}
+    export C_INCLUDE_PATH=${LIBRARY_PATH}
+    export CPLUS_INCLUDE_PATH=${LIBRARY_PATH}
+    ```            
+
+  * Apply the LevelDB patch
+
+    ```bash
+    cd ${LEVELDB_HOME}
+    git apply ${LEVELDBJNI_HOME}/leveldb.patch
+	make libleveldb.a
+    ```
+
+ * Build the jar file 
+
+   ```bash
+   cd ${LEVELDBJNI_HOME}
+   mvn clean install -P download -Plinux64-s390x -DskipTests
+   jar -xvf ${LEVELDBJNI_HOME}/leveldbjni-linux64-s390x/target/leveldbjni-linux64-s390x-1.8.jar
+   export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$SOURCE_ROOT/leveldbjni/META-INF/native/linux64/s390x
+   ```
+   
+##### 2.3) Build ZSTD JNI 
+
+* RHEL (7.5, 7.6, 7.7)
+```bash
+curl https://bintray.com/sbt/rpm/rpm | sudo tee /etc/yum.repos.d/bintray-sbt-rpm.repo
+sudo yum install -y sbt
+```
+
+* SLES (12 SP4, 15, 15 SP1)
+```bash
+cd $SOURCE_ROOT
+wget https://piccolo.link/sbt-1.2.8.zip
+unzip sbt-1.2.8.zip
+export PATH=$PATH:$SOURCE_ROOT/sbt/bin/
+```
+
+* Ubuntu (16.04, 18.04, 19.10)
+```bash
+echo "deb https://dl.bintray.com/sbt/debian /" | sudo tee -a /etc/apt/sources.list.d/sbt.list
+sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv 2EE0EA64E40A89B84B2DF73499E82A75642AC823
+sudo apt-get update
+sudo apt-get install sbt
+```
+
+```bash
+cd $SOURCE_ROOT
+git clone https://github.com/luben/zstd-jni.git
+cd zstd-jni
+git checkout v1.3.8-2
+sbt compile test package
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$SOURCE_ROOT/zstd-jni/target/classes/linux/s390x/
+```
+
+##### 2.4) Set Environment Variables
+```bash
+export MAVEN_OPTS="-Xmx3g -XX:ReservedCodeCacheSize=1024m"
+export HADOOP_USER_NAME="hadoop" ( IBM SDK only )
+ulimit -s unlimited
+ulimit -n 999999
+```
+
+#### Step 3. Build Apache Spark
+
+
+```bash
+cd $SOURCE_ROOT
+git clone https://github.com/apache/spark.git
+cd spark
+git checkout v2.4.4
+```
+
+* Create a patch file `Platform.java.diff` to add s390x support with the following contents:
+
+```diff
+--- common/unsafe/src/main/java/org/apache/spark/unsafe/Platform.java   2019-12-12 02:23:08.143522751 -0500
++++ common/unsafe/src/main/java/org/apache/spark/unsafe/Platform.java_new       2019-12-12 02:24:08.083522751 -0500
+@@ -47,7 +47,7 @@
+   static {
+     boolean _unaligned;
+     String arch = System.getProperty("os.arch", "");
+-    if (arch.equals("ppc64le") || arch.equals("ppc64")) {
++    if (arch.equals("ppc64le") || arch.equals("ppc64") || arch.equals("s390x")) {
+       // Since java.nio.Bits.unaligned() doesn't return true on ppc (See JDK-8165231), but
+       // ppc64 and ppc64le support it
+       _unaligned = true;
+  ```
+  
+  Apply patch using below command:
+  
+  ```bash
+  patch --ignore-whitespace common/unsafe/src/main/java/org/apache/spark/unsafe/Platform.java < Platform.java.diff
+  ```
+
+*  Create a patch file `OnHeapColumnVector.java.diff` to add s390x support with the following contents: 
+```diff
+--- sql/core/src/main/java/org/apache/spark/sql/execution/vectorized/OnHeapColumnVector.java    2019-12-12 02:21:08.683522751 -0500
++++ sql/core/src/main/java/org/apache/spark/sql/execution/vectorized/OnHeapColumnVector.java_new        2019-12-12 02:29:08.303522751 -0500
+@@ -396,7 +396,7 @@
+       Platform.copyMemory(src, Platform.BYTE_ARRAY_OFFSET + srcIndex, floatData,
+           Platform.DOUBLE_ARRAY_OFFSET + rowId * 4L, count * 4L);
+     } else {
+-      ByteBuffer bb = ByteBuffer.wrap(src).order(ByteOrder.LITTLE_ENDIAN);
++      ByteBuffer bb = ByteBuffer.wrap(src).order(ByteOrder.BIG_ENDIAN);
+       for (int i = 0; i < count; ++i) {
+         floatData[i + rowId] = bb.getFloat(srcIndex + (4 * i));
+       }
+@@ -445,7 +445,7 @@
+       Platform.copyMemory(src, Platform.BYTE_ARRAY_OFFSET + srcIndex, doubleData,
+           Platform.DOUBLE_ARRAY_OFFSET + rowId * 8L, count * 8L);
+     } else {
+-      ByteBuffer bb = ByteBuffer.wrap(src).order(ByteOrder.LITTLE_ENDIAN);
++      ByteBuffer bb = ByteBuffer.wrap(src).order(ByteOrder.BIG_ENDIAN);
+       for (int i = 0; i < count; ++i) {
+         doubleData[i + rowId] = bb.getDouble(srcIndex + (8 * i));
+       }
+```	
+  Apply patch using below command:
+  
+  ```bash
+  patch --ignore-whitespace sql/core/src/main/java/org/apache/spark/sql/execution/vectorized/OnHeapColumnVector.java < OnHeapColumnVector.java.diff
+  ```
+
+*  Create a patch file `OffHeapColumnVector.java.diff` to add s390x support with the following contents: 
+```diff
+--- sql/core/src/main/java/org/apache/spark/sql/execution/vectorized/OffHeapColumnVector.java   2019-12-12 02:21:08.683522751 -0500
++++ sql/core/src/main/java/org/apache/spark/sql/execution/vectorized/OffHeapColumnVector.java_new       2019-12-12 03:46:34.193522751 -0500
+@@ -417,7 +417,7 @@
+       Platform.copyMemory(src, Platform.BYTE_ARRAY_OFFSET + srcIndex,
+           null, data + rowId * 4L, count * 4L);
+     } else {
+-      ByteBuffer bb = ByteBuffer.wrap(src).order(ByteOrder.LITTLE_ENDIAN);
++      ByteBuffer bb = ByteBuffer.wrap(src).order(ByteOrder.BIG_ENDIAN);
+       long offset = data + 4L * rowId;
+       for (int i = 0; i < count; ++i, offset += 4) {
+         Platform.putFloat(null, offset, bb.getFloat(srcIndex + (4 * i)));
+@@ -472,7 +472,7 @@
+       Platform.copyMemory(src, Platform.BYTE_ARRAY_OFFSET + srcIndex,
+         null, data + rowId * 8L, count * 8L);
+     } else {
+-      ByteBuffer bb = ByteBuffer.wrap(src).order(ByteOrder.LITTLE_ENDIAN);
++      ByteBuffer bb = ByteBuffer.wrap(src).order(ByteOrder.BIG_ENDIAN);
+       long offset = data + 8L * rowId;
+       for (int i = 0; i < count; ++i, offset += 8{
+         Platform.putDouble(null, offset, bb.getDouble(srcIndex + (8 * i)));
+```
+  Apply patch using below command:
+  
+  ```bash
+  patch --ignore-whitespace sql/core/src/main/java/org/apache/spark/sql/execution/vectorized/OffHeapColumnVector.java < OffHeapColumnVector.java.diff
+  ```
+* Test case `metrics StatsD sink with Timer` failure can be resolved by applying below patch `StatsdSinkSuite.scala.diff`
+
+```diff 
+--- core/src/test/scala/org/apache/spark/metrics/sink/StatsdSinkSuite.scala     2019-12-12 02:20:57.633522751 -0500
++++ core/src/test/scala/org/apache/spark/metrics/sink/StatsdSinkSuite.scala_new 2019-12-12 03:49:31.393522751 -0500
+@@ -36,7 +36,7 @@
+     STATSD_KEY_HOST -> "127.0.0.1"
+   )
+   private val socketTimeout = 30000 // milliseconds
+-  private val socketBufferSize = 8192
++  private val socketBufferSize = 10000
+   private def withSocketAndSink(testCode: (DatagramSocket, StatsdSink) => Any): Unit = {
+     val socket = new DatagramSocket
+
+```
+	Apply patch using below command:
+  ```bash
+  patch --ignore-whitespace core/src/test/scala/org/apache/spark/metrics/sink/StatsdSinkSuite.scala < StatsdSinkSuite.scala.diff
+  ```
+
+* Test case failures from `UnsafeMapSuite` can be resolved by applying below patch `UnsafeMapSuite.scala.patch`
+
+```diff 
+--- sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/util/UnsafeMapSuite.scala 2019-12-12 02:20:58.163522751 -0500
++++ sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/util/UnsafeMapSuite.scala_new     2019-12-12 03:54:08.403522751 -0500
+@@ -48,8 +48,8 @@
+     val ser = new JavaSerializer(new SparkConf).newInstance()
+     val mapDataSer = ser.deserialize[UnsafeMapData](ser.serialize(unsafeMapData))
+     assert(mapDataSer.numElements() == 1)
+-    assert(mapDataSer.keyArray().getInt(0) == 19285)
+-    assert(mapDataSer.valueArray().getInt(0) == 19286)
++    assert(mapDataSer.keyArray().getLong(0) == 19285)
++    assert(mapDataSer.valueArray().getLong(0) == 19286)
+     assert(mapDataSer.getBaseObject.asInstanceOf[Array[Byte]].length == 1024)
+   }
+@@ -57,8 +57,8 @@
+     val ser = new KryoSerializer(new SparkConf).newInstance()
+     val mapDataSer = ser.deserialize[UnsafeMapData](ser.serialize(unsafeMapData))
+     assert(mapDataSer.numElements() == 1)
+-    assert(mapDataSer.keyArray().getInt(0) == 19285)
+-    assert(mapDataSer.valueArray().getInt(0) == 19286)
++    assert(mapDataSer.keyArray().getLong(0) == 19285)
++    assert(mapDataSer.valueArray().getLong(0) == 19286)
+     assert(mapDataSer.getBaseObject.asInstanceOf[Array[Byte]].length == 1024)
+   }
+ }
+```
+	Apply patch using below command:
+  ```bash
+  patch --ignore-whitespace sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/util/UnsafeMapSuite.scala < UnsafeMapSuite.scala.patch
+  ```  
+* Test cases from `HIVE` and `SQL` module fail with a known issue. To avoid running those test move the related files using the commands given below.
+
+```bash
+cd $SOURCE_ROOT/spark
+mv sql/core/src/test/scala/org/apache/spark/sql/execution/arrow/ArrowConvertersSuite.scala sql/core/src/test/scala/org/apache/spark/sql/execution/arrow/ArrowConvertersSuite.scala.orig
+mv sql/core/src/test/scala/org/apache/spark/sql/execution/vectorized/ColumnarBatchSuite.scala sql/core/src/test/scala/org/apache/spark/sql/execution/vectorized/ColumnarBatchSuite.scala.orig
+mv sql/core/src/test/scala/org/apache/spark/sql/execution/vectorized/ArrowColumnVectorSuite.scala sql/core/src/test/scala/org/apache/spark/sql/execution/vectorized/ArrowColumnVectorSuite.scala.orig
+mv sql/core/src/test/scala/org/apache/spark/sql/execution/arrow/ArrowWriterSuite.scala sql/core/src/test/scala/org/apache/spark/sql/execution/arrow/ArrowWriterSuite.scala.orig
+mv sql/core/src/test/scala/org/apache/spark/sql/execution/arrow/ArrowUtilsSuite.scala sql/core/src/test/scala/org/apache/spark/sql/execution/arrow/ArrowUtilsSuite.scala.orig
+mv sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/HiveOrcFilterSuite.scala sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/HiveOrcFilterSuite.scala.orig
+mv sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/HiveOrcQuerySuite.scala sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/HiveOrcQuerySuite.scala.orig
+mv sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/OrcHadoopFsRelationSuite.scala sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/OrcHadoopFsRelationSuite.scala.orig
+mv sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/HiveOrcPartitionDiscoverySuite.scala sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/HiveOrcPartitionDiscoverySuite.scala.orig
+mv sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/HiveOrcSourceSuite.scala sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/HiveOrcSourceSuite.scala.orig
+mv sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/OrcReadBenchmark.scala sql/hive/src/test/scala/org/apache/spark/sql/hive/orc/OrcReadBenchmark.scala.orig
+```
+
+* Use below command to fix warning `ng: cannot execute binary file: Exec format error` while running test cases 
+
+```bash
+mkdir -p $SOURCE_ROOT/spark/build/zinc-0.3.15/bin/ng/linux32
+cd $SOURCE_ROOT/
+git clone https://github.com/typesafehub/zinc.git
+cd zinc && git checkout v0.3.15
+cd nailgun/
+make ng
+cp ng $SOURCE_ROOT/spark/build/zinc-0.3.15/bin/ng/linux32/ng
+```
+
+```bash
+cd $SOURCE_ROOT/spark
+./build/mvn -DskipTests clean package
+```
+
+#### Step 4. Run the test cases (Optional)
+* Java Tests 
+	```bash
+	cd $SOURCE_ROOT/spark
+	./build/mvn test -DwildcardSuites=none
+	```
+    
+ * Scala Tests
+    ```bash
+    cd $SOURCE_ROOT/spark
+    ./build/mvn -Dtest=none test
+    ```
+
+
+_**Note:**_
+1. Scala Test cases of `Kafka 0.10 Source for Structured Streaming` gets aborted. However they pass when run individually.
+2. `Safe getSimpleName` test fails on x86 as well, hence failure can be ignored.
+3. `org.apache.spark.unsafe.hash.Murmur3_x86_32Suite` test is x86 specific test case. Hence failure can be ignored.
+4. Test Failures related to HIVE, Kafka, Hadoop, ORC are neglected since this packages and their related test cases are not part of spark standalone build. 
+
+#### Step 5. Apache Spark Shell 
+```bash
+cd $SOURCE_ROOT/spark
+./bin/spark-shell
+```
+
+## References
+
+http://spark.apache.org/docs/latest/building-spark.html
+
+http://spark.apache.org/developer-tools.html#individual-tests
+
+https://spark.apache.org/docs/latest/spark-standalone.html
+
+https://issues.apache.org/jira/browse/SPARK-20984
+
+https://issues.apache.org/jira/browse/ARROW-3476

@@ -63,7 +63,7 @@ export SOURCE_ROOT=/<source_root>/
 	tar -xvf apache-maven-3.6.3-bin.tar.gz
 	export PATH=$PATH:$SOURCE_ROOT/apache-maven-3.6.3/bin
     ```
-* Ubuntu (16.04, 18.04, 19.10)
+* Ubuntu (16.04, 18.04)
 
  	```bash
 	sudo apt-get install -y wget tar git libtool autoconf build-essential maven cmake patch

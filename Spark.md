@@ -229,7 +229,7 @@ git checkout v2.4.4
   Apply patch using below command:
   
   ```bash
-  patch --ignore-whitespace common/unsafe/src/main/java/org/apache/spark/unsafe/hash/Murmur3_x86_32.java Murmur3_x86_32.java.diff
+  patch --ignore-whitespace common/unsafe/src/main/java/org/apache/spark/unsafe/hash/Murmur3_x86_32.java < Murmur3_x86_32.java.diff
   ```
 
 *  Create a patch file `OnHeapColumnVector.java.diff` to add s390x support with the following contents: 
@@ -300,6 +300,7 @@ git checkout v2.4.4
    private val socketTimeout = 30000 // milliseconds
 -  private val socketBufferSize = 8192
 +  private val socketBufferSize = 10000
+
    private def withSocketAndSink(testCode: (DatagramSocket, StatsdSink) => Any): Unit = {
      val socket = new DatagramSocket
 

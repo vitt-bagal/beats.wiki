@@ -1,3 +1,4 @@
+
 ## Building Apache Spark
 
 The instructions provided below specify the steps to build Apache Spark version 2.4.4 in Standalone Mode on Linux on IBM Z for the following distributions:
@@ -15,10 +16,10 @@ _**General Notes:**_
 
 If you want to build Spark using manual steps, go to STEP 2.
 
-Use the following commands to build Spark using the build [script](https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheSpark/build_spark.sh). Please make sure you have wget installed.
+Use the following commands to build Spark using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/ApacheSpark). Please make sure you have wget installed.
     
 ```
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheSpark/build_spark.sh
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheSpark/2.4.4/build_spark.sh
 
 # Build Spark
 bash build_spark.sh   
@@ -77,37 +78,37 @@ export SOURCE_ROOT=/<source_root>/
 * Download and configure Snappy     
 
    * Install cmake (Only for RHEL)  
-    ```bash
-    cd $SOURCE_ROOT
-    sudo yum install -y gcc gcc-c++ openssl-devel		
-	wget https://cmake.org/files/v3.7/cmake-3.7.2.tar.gz
-	tar xzf cmake-3.7.2.tar.gz
-	cd cmake-3.7.2
-	./configure
-	make && sudo make install
-	sudo ln -s `which cmake` /bin/cmake
-    ``` 
+    	```bash
+    	cd $SOURCE_ROOT
+    	sudo yum install -y gcc gcc-c++ openssl-devel		
+		wget https://cmake.org/files/v3.7/cmake-3.7.2.tar.gz
+		tar xzf cmake-3.7.2.tar.gz
+		cd cmake-3.7.2
+		./configure
+		make && sudo make install
+		sudo ln -s `which cmake` /bin/cmake
+    	``` 
 
- ```bash
-    cd $SOURCE_ROOT
-	wget https://github.com/google/snappy/archive/1.1.7.tar.gz
-	tar -xvf 1.1.7.tar.gz
-	export SNAPPY_HOME=`pwd`/snappy-1.1.7
-	cd ${SNAPPY_HOME}
-	mkdir build
-	cd build
-	cmake ../
-	make
-	sudo make install
-    ```
+```bash
+   cd $SOURCE_ROOT
+   wget https://github.com/google/snappy/archive/1.1.7.tar.gz
+   tar -xvf 1.1.7.tar.gz
+   export SNAPPY_HOME=`pwd`/snappy-1.1.7
+   cd ${SNAPPY_HOME}
+   mkdir build
+   cd build
+   cmake ../
+   make
+   sudo make install
+```
 
 * Download the source code for LevelDB and LevelDB JNI
 
-    ```bash
+```bash
     cd $SOURCE_ROOT
     git clone -b s390x https://github.com/linux-on-ibm-z/leveldb.git
     git clone -b leveldbjni-1.8-s390x https://github.com/linux-on-ibm-z/leveldbjni.git
-    ```
+```
 
 * Set the environment variables
 

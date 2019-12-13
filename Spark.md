@@ -37,7 +37,7 @@ export SOURCE_ROOT=/<source_root>/
 
  	```bash
 	sudo yum groupinstall -y 'Development Tools' 
-	sudo yum install -y wget tar git libtool autoconf maven make cmake
+	sudo yum install -y wget tar git libtool autoconf maven make cmake patch 
 	```
   * With AdoptOpenJDK 9
 	 
@@ -51,7 +51,7 @@ export SOURCE_ROOT=/<source_root>/
 * SLES (12 SP4, 15, 15 SP1)
 
  	```bash
-	sudo zypper install -y wget tar git libtool autoconf gcc make  gcc-c++ zip unzip gzip gawk cmake
+	sudo zypper install -y wget tar git libtool autoconf gcc make  gcc-c++ zip unzip gzip gawk cmake patch
 	``` 
 
 	* With AdoptOpenJDK 9
@@ -72,7 +72,7 @@ export SOURCE_ROOT=/<source_root>/
 * Ubuntu (16.04, 18.04, 19.10)
 
  	```bash
-	sudo apt-get install -y wget tar git libtool autoconf build-essential maven cmake
+	sudo apt-get install -y wget tar git libtool autoconf build-essential maven cmake patch
 	```
   * With AdoptOpenJDK 9
 	 

@@ -210,6 +210,28 @@ git checkout v2.4.4
   patch --ignore-whitespace common/unsafe/src/main/java/org/apache/spark/unsafe/Platform.java < Platform.java.diff
   ```
 
+* Create a patch file `Murmur3_x86_32.java.diff` to fix java tests failure from `Murmur3_x86_32Suite` with the following contents:
+
+```diff
+--- common/unsafe/src/main/java/org/apache/spark/unsafe/hash/Murmur3_x86_32.java        2019-12-12 02:20:57.463522751 -0500
++++ common/unsafe/src/main/java/org/apache/spark/unsafe/hash/Murmur3_x86_32.java.new    2019-12-13 00:31:58.143522751 -0500
+@@ -92,7 +92,7 @@
+     int h1 = seed;
+     for (int i = 0; i < lengthInBytes; i += 4) {
+       int halfWord = Platform.getInt(base, offset + i);
+-      int k1 = mixK1(halfWord);
++      int k1 = mixK1(Integer.reverseBytes(halfWord));
+       h1 = mixH1(h1, k1);
+     }
+     return h1;
+  ```
+  
+  Apply patch using below command:
+  
+  ```bash
+  patch --ignore-whitespace common/unsafe/src/main/java/org/apache/spark/unsafe/hash/Murmur3_x86_32.java Murmur3_x86_32.java.diff
+  ```
+
 *  Create a patch file `OnHeapColumnVector.java.diff` to add s390x support with the following contents: 
 ```diff
 --- sql/core/src/main/java/org/apache/spark/sql/execution/vectorized/OnHeapColumnVector.java    2019-12-12 02:21:08.683522751 -0500
@@ -369,8 +391,7 @@ cd $SOURCE_ROOT/spark
 _**Note:**_
 1. Scala Test cases of `Kafka 0.10 Source for Structured Streaming` gets aborted. However they pass when run individually.
 2. `Safe getSimpleName` test fails on x86 as well, hence failure can be ignored.
-3. `org.apache.spark.unsafe.hash.Murmur3_x86_32Suite` test is x86 specific test case. Hence failure can be ignored.
-4. Test Failures related to HIVE, Kafka, Hadoop, ORC are neglected since this packages and their related test cases are not part of spark standalone build. 
+3. Test Failures related to HIVE, Kafka, Hadoop, ORC are neglected since this packages and their related test cases are not part of spark standalone build. 
 
 #### Step 5. Apache Spark Shell 
 ```bash

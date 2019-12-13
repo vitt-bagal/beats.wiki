@@ -325,6 +325,7 @@ git checkout v2.4.4
 +    assert(mapDataSer.valueArray().getLong(0) == 19286)
      assert(mapDataSer.getBaseObject.asInstanceOf[Array[Byte]].length == 1024)
    }
+
 @@ -57,8 +57,8 @@
      val ser = new KryoSerializer(new SparkConf).newInstance()
      val mapDataSer = ser.deserialize[UnsafeMapData](ser.serialize(unsafeMapData))

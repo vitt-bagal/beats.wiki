@@ -46,7 +46,7 @@ export SOURCE_ROOT=/<source_root>/
 
 
 	 
-* SLES (12 SP4, 15 SP1)
+* SLES 12 SP4
 
  	```bash
 	sudo zypper install -y wget tar git libtool autoconf gcc make  gcc-c++ zip unzip gzip gawk cmake patch

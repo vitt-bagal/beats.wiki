@@ -38,12 +38,21 @@ export SOURCE_ROOT=/<source_root>/
 
  	```bash
 	sudo yum groupinstall -y 'Development Tools' 
-	sudo yum install -y wget tar git libtool autoconf maven make cmake patch 
+	sudo yum install -y wget tar git libtool autoconf maven make patch 
 	```
   * With AdoptOpenJDK 9
 	 
      * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u232-b09_openj9-0.17.0)
 
+* RHEL 8.0
+
+ 	```bash
+	sudo yum groupinstall -y 'Development Tools' 
+	sudo yum install -y wget tar git libtool autoconf maven make cmake patch 
+	```
+  * With AdoptOpenJDK 9
+	 
+     * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u232-b09_openj9-0.17.0)
 
 	 
 * SLES 12 SP4
@@ -77,7 +86,7 @@ export SOURCE_ROOT=/<source_root>/
 	
 * Download and configure Snappy     
 
-   * Install cmake (Only for RHEL)  
+   * Install cmake (Only for RHEL 7.X)  
     	```bash
     	cd $SOURCE_ROOT
     	sudo yum install -y gcc gcc-c++ openssl-devel		
@@ -214,14 +223,32 @@ git checkout v2.4.4
 * Create a patch file `Murmur3_x86_32.java.diff` to fix java tests failure from `Murmur3_x86_32Suite` with the following contents:
 
 ```diff
---- common/unsafe/src/main/java/org/apache/spark/unsafe/hash/Murmur3_x86_32.java        2019-12-12 02:20:57.463522751 -0500
-+++ common/unsafe/src/main/java/org/apache/spark/unsafe/hash/Murmur3_x86_32.java.new    2019-12-13 00:31:58.143522751 -0500
-@@ -92,7 +92,7 @@
+diff --git a/common/unsafe/src/main/java/org/apache/spark/unsafe/hash/Murmur3_x86_32.java b/common/unsafe/src/main/java/org/apache/spark/unsafe/hash/Murmur3_x86_32.java
+index d239de6083..7d3a867644 100644
+--- a/common/unsafe/src/main/java/org/apache/spark/unsafe/hash/Murmur3_x86_32.java
++++ b/common/unsafe/src/main/java/org/apache/spark/unsafe/hash/Murmur3_x86_32.java
+@@ -17,6 +17,7 @@
+
+ package org.apache.spark.unsafe.hash;
+
++import java.nio.ByteOrder;
+ import org.apache.spark.unsafe.Platform;
+
+ /**
+@@ -91,8 +92,14 @@ public final class Murmur3_x86_32 {
+     assert (lengthInBytes % 4 == 0);
      int h1 = seed;
      for (int i = 0; i < lengthInBytes; i += 4) {
-       int halfWord = Platform.getInt(base, offset + i);
+-      int halfWord = Platform.getInt(base, offset + i);
 -      int k1 = mixK1(halfWord);
-+      int k1 = mixK1(Integer.reverseBytes(halfWord));
++    int halfWord = Platform.getInt(base, offset + i);
++      int k1 = 0;
++      if (ByteOrder.nativeOrder().equals(ByteOrder.LITTLE_ENDIAN)) {
++        k1 = mixK1((halfWord));
++      }
++      else {
++        k1 = mixK1(Integer.reverseBytes(halfWord));
++      }
        h1 = mixH1(h1, k1);
      }
      return h1;

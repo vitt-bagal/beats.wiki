@@ -42,17 +42,7 @@ export SOURCE_ROOT=/<source_root>/
 	```
   * With AdoptOpenJDK 9
 	 
-     * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u232-b09_openj9-0.17.0)
-
-* RHEL 8.0
-
- 	```bash
-	sudo yum groupinstall -y 'Development Tools' 
-	sudo yum install -y wget tar git libtool autoconf maven make cmake patch 
-	```
-  * With AdoptOpenJDK 9
-	 
-     * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u232-b09_openj9-0.17.0)
+     * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u202-b08_openj9-0.12.1)
 
 	 
 * SLES 12 SP4
@@ -63,7 +53,7 @@ export SOURCE_ROOT=/<source_root>/
 
 	* With AdoptOpenJDK 9
 	 
-      * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u232-b09_openj9-0.17.0)
+      * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u202-b08_openj9-0.12.1)
 
   * Install maven	
 	```bash
@@ -79,34 +69,20 @@ export SOURCE_ROOT=/<source_root>/
 	```
   * With AdoptOpenJDK 9
 	 
-     * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u232-b09_openj9-0.17.0)
+     * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u202-b08_openj9-0.12.1)
 
 
 ##### 2.2) Build LevelDB JNI
 	
 * Download and configure Snappy     
 
-   * Install cmake (Only for RHEL 7.X)  
-    	```bash
-    	cd $SOURCE_ROOT
-    	sudo yum install -y gcc gcc-c++ openssl-devel		
-		wget https://cmake.org/files/v3.7/cmake-3.7.2.tar.gz
-		tar xzf cmake-3.7.2.tar.gz
-		cd cmake-3.7.2
-		./configure
-		make && sudo make install
-		sudo ln -s `which cmake` /bin/cmake
-    	``` 
-
 ```bash
    cd $SOURCE_ROOT
-   wget https://github.com/google/snappy/archive/1.1.7.tar.gz
-   tar -xvf 1.1.7.tar.gz
-   export SNAPPY_HOME=`pwd`/snappy-1.1.7
+   wget https://github.com/google/snappy/releases/download/1.1.3/snappy-1.1.3.tar.gz
+   tar -zxvf  snappy-1.1.3.tar.gz
+   export SNAPPY_HOME=`pwd`/snappy-1.1.3
    cd ${SNAPPY_HOME}
-   mkdir build
-   cd build
-   cmake ../
+   ./configure --disable-shared --with-pic
    make
    sudo make install
 ```

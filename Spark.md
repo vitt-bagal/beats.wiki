@@ -48,7 +48,7 @@ export SOURCE_ROOT=/<source_root>/
 * SLES 12 SP4
 
  	```bash
-	sudo zypper install -y wget tar git libtool autoconf gcc make  gcc-c++ zip unzip gzip gawk cmake patch
+	sudo zypper install -y wget tar git libtool autoconf gcc make  gcc-c++ zip unzip gzip gawk patch
 	``` 
 
 	* With AdoptOpenJDK 9
@@ -65,7 +65,7 @@ export SOURCE_ROOT=/<source_root>/
 * Ubuntu (16.04, 18.04)
 
  	```bash
-	sudo apt-get install -y wget tar git libtool autoconf build-essential maven cmake patch
+	sudo apt-get install -y wget tar git libtool autoconf build-essential maven patch
 	```
   * With AdoptOpenJDK 9
 	 

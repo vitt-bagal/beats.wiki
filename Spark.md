@@ -1,9 +1,9 @@
 
 ## Building Apache Spark
 
-The instructions provided below specify the steps to build Apache Spark version 2.4.4 in Standalone Mode on Linux on IBM Z for the following distributions:
+The DRAFT instructions provided below specify the steps to build Apache Spark version 2.4.4 in Standalone Mode on Linux on IBM Z for the following distributions:
 
-* RHEL (7.6, 7.7)
+* RHEL (7.6, 7.7, 8.0)
 * SLES (12 SP4, 15 SP1)
 * Ubuntu (16.04, 18.04)
 
@@ -34,7 +34,7 @@ If the build completes successfully, go to STEP 4. In case of error, check logs 
 ```bash
 export SOURCE_ROOT=/<source_root>/
 ```
-* RHEL (7.6, 7.7)
+* RHEL (7.6, 7.7, 8.0)
 
  	```bash
 	sudo yum groupinstall -y 'Development Tools' 
@@ -125,7 +125,7 @@ export SOURCE_ROOT=/<source_root>/
    
 ##### 2.3) Build ZSTD JNI 
 
-* RHEL (7.6, 7.7)
+* RHEL (7.6, 7.7, 8.0)
 ```bash
 curl https://bintray.com/sbt/rpm/rpm | sudo tee /etc/yum.repos.d/bintray-sbt-rpm.repo
 sudo yum install -y sbt
@@ -530,7 +530,7 @@ cd $SOURCE_ROOT/spark
 _**Note:**_
 1. `Safe getSimpleName` and `foreach with error not caused by ForeachWriter` test fails on x86 as well, hence failure can be ignored.
 2. Test Failures related to HIVE, Kafka, Hadoop, ORC are neglected since this packages and their related test cases are not part of spark standalone build. 
-3. Tests can be run using sbt. 
+3. Tests can be run using [sbt](http://spark.apache.org/developer-tools.html#individual-tests). 
 
 #### Step 5. Apache Spark Shell 
 ```bash

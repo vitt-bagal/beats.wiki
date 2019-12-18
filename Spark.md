@@ -4,7 +4,7 @@
 The instructions provided below specify the steps to build Apache Spark version 2.4.4 in Standalone Mode on Linux on IBM Z for the following distributions:
 
 * RHEL (7.6, 7.7)
-* SLES 12 SP4
+* SLES (12 SP4, 15 SP1)
 * Ubuntu (16.04, 18.04)
 
 _**General Notes:**_ 	 
@@ -45,8 +45,7 @@ export SOURCE_ROOT=/<source_root>/
      * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u202-b08_openj9-0.12.1)
 
 	 
-* SLES 12 SP4
-
+* SLES (12 SP4, 15 SP1)
  	```bash
 	sudo zypper install -y wget tar git libtool autoconf gcc make  gcc-c++ zip unzip gzip gawk patch
 	``` 
@@ -132,7 +131,7 @@ curl https://bintray.com/sbt/rpm/rpm | sudo tee /etc/yum.repos.d/bintray-sbt-rpm
 sudo yum install -y sbt
 ```
 
-* SLES 12 SP4
+* SLES (12 SP4, 15 SP1)
 ```bash
 cd $SOURCE_ROOT
 wget https://piccolo.link/sbt-1.2.8.zip
@@ -309,7 +308,8 @@ index d239de6083..7d3a867644 100644
      val socket = new DatagramSocket
 
 ```
-	Apply patch using below command:
+  Apply patch using below command:
+
   ```bash
   patch --ignore-whitespace core/src/test/scala/org/apache/spark/metrics/sink/StatsdSinkSuite.scala < StatsdSinkSuite.scala.diff
   ```
@@ -342,7 +342,8 @@ index d239de6083..7d3a867644 100644
    }
  }
 ```
-	Apply patch using below command:
+  Apply patch using below command:
+
   ```bash
   patch --ignore-whitespace sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/util/UnsafeMapSuite.scala < UnsafeMapSuite.scala.diff
   ```  
@@ -350,13 +351,12 @@ index d239de6083..7d3a867644 100644
 * Test case failure from `EventTimeWatermarkSuite` causes Java crash on s390x, That can be ignored by applying below patch `EventTimeWatermarkSuite.diff`
 
 ```diff 
-diff --git a/sql/core/src/test/scala/org/apache/spark/sql/streaming/EventTimeWatermarkSuite.scala b/sql/core/src/test/scala/org/apache/spark/sql/streaming/EventTimeWatermarkSuite.scala
-index 091b9a1020..5b2c0f6bc7 100644
---- a/sql/core/src/test/scala/org/apache/spark/sql/streaming/EventTimeWatermarkSuite.scala
-+++ b/sql/core/src/test/scala/org/apache/spark/sql/streaming/EventTimeWatermarkSuite.scala
-@@ -218,67 +218,67 @@ class EventTimeWatermarkSuite extends StreamTest with BeforeAndAfter with Matche
+--- sql/core/src/test/scala/org/apache/spark/sql/streaming/EventTimeWatermarkSuite.scala        2019-12-18 09:00:41.988545252 +0000
++++ sql/core/src/test/scala/org/apache/spark/sql/streaming/EventTimeWatermarkSuite.scala_new    2019-12-18 09:04:59.708545252 +0000
+@@ -218,67 +218,67 @@
        assertEventStats(min = 50, max = 50, avg = 50, wtrmark = 40))
    }
+
 -  test("recovery from Spark ver 2.3.1 commit log without commit metadata (SPARK-24699)") {
 -    // All event time metrics where watermarking is set
 -    val inputData = MemoryStream[Int]
@@ -479,10 +479,13 @@ index 091b9a1020..5b2c0f6bc7 100644
 +//      CheckNewAnswer((15, 1), (25, 1)), // watermark = 40 is used to generate this
 +//      assertEventStats(min = 50, max = 50, avg = 50, wtrmark = 40))
 +//  }
+
    test("append mode") {
      val inputData = MemoryStream[Int]
+
 ```
-	Apply patch using below command:
+  Apply patch using below command:
+
   ```bash
   patch --ignore-whitespace sql/core/src/test/scala/org/apache/spark/sql/streaming/EventTimeWatermarkSuite.scala < EventTimeWatermarkSuite.diff
   ```

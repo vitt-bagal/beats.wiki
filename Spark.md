@@ -530,7 +530,7 @@ cd $SOURCE_ROOT/spark
 _**Note:**_
 1. `Safe getSimpleName` and `foreach with error not caused by ForeachWriter` test fails on x86 as well, hence failure can be ignored.
 2. Test Failures related to HIVE, Kafka, Hadoop, ORC are neglected since this packages and their related test cases are not part of spark standalone build. 
-3. Tests can be run using [sbt](http://spark.apache.org/developer-tools.html#individual-tests). 
+3. Tests can also be run using [sbt](http://spark.apache.org/developer-tools.html#individual-tests). 
 
 #### Step 5. Apache Spark Shell 
 ```bash

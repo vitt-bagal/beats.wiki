@@ -3,9 +3,9 @@
 
 The DRAFT instructions provided below specify the steps to build Apache Spark version 2.4.4 in Standalone Mode on Linux on IBM Z for the following distributions:
 
-* RHEL (7.6, 7.7, 8.0)
+* RHEL (7.5, 7.6, 7.7, 8.0)
 * SLES (12 SP4, 15 SP1)
-* Ubuntu (16.04, 18.04)
+* Ubuntu (16.04, 18.04, 19.10)
 
 _**General Notes:**_ 	 
 * _When following the steps below please use a standard permission user unless otherwise specified._
@@ -34,7 +34,7 @@ If the build completes successfully, go to STEP 4. In case of error, check logs 
 ```bash
 export SOURCE_ROOT=/<source_root>/
 ```
-* RHEL (7.6, 7.7, 8.0)
+* RHEL (7.5, 7.6, 7.7, 8.0)
 
  	```bash
 	sudo yum groupinstall -y 'Development Tools' 
@@ -61,7 +61,7 @@ export SOURCE_ROOT=/<source_root>/
 	tar -xvf apache-maven-3.6.3-bin.tar.gz
 	export PATH=$PATH:$SOURCE_ROOT/apache-maven-3.6.3/bin
     ```
-* Ubuntu (16.04, 18.04)
+* Ubuntu (16.04, 18.04, 19.10)
 
  	```bash
 	sudo apt-get install -y wget tar git libtool autoconf build-essential maven patch
@@ -125,7 +125,7 @@ export SOURCE_ROOT=/<source_root>/
    
 ##### 2.3) Build ZSTD JNI 
 
-* RHEL (7.6, 7.7, 8.0)
+* RHEL (7.5, 7.6, 7.7, 8.0)
 ```bash
 curl https://bintray.com/sbt/rpm/rpm | sudo tee /etc/yum.repos.d/bintray-sbt-rpm.repo
 sudo yum install -y sbt
@@ -139,7 +139,7 @@ unzip sbt-1.2.8.zip
 export PATH=$PATH:$SOURCE_ROOT/sbt/bin/
 ```
 
-* Ubuntu (16.04, 18.04)
+* Ubuntu (16.04, 18.04, 19.10)
 ```bash
 echo "deb https://dl.bintray.com/sbt/debian /" | sudo tee -a /etc/apt/sources.list.d/sbt.list
 sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv 2EE0EA64E40A89B84B2DF73499E82A75642AC823

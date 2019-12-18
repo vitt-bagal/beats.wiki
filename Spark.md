@@ -528,9 +528,9 @@ cd $SOURCE_ROOT/spark
 
 
 _**Note:**_
-1. Scala Test cases of `Kafka 0.10 Source for Structured Streaming` gets aborted. However they pass when run individually.
-2. `Safe getSimpleName` test fails on x86 as well, hence failure can be ignored.
-3. Test Failures related to HIVE, Kafka, Hadoop, ORC are neglected since this packages and their related test cases are not part of spark standalone build. 
+1. `Safe getSimpleName` and `foreach with error not caused by ForeachWriter` test fails on x86 as well, hence failure can be ignored.
+2. Test Failures related to HIVE, Kafka, Hadoop, ORC are neglected since this packages and their related test cases are not part of spark standalone build. 
+3. Tests can be run using sbt. 
 
 #### Step 5. Apache Spark Shell 
 ```bash

@@ -348,7 +348,7 @@ index d239de6083..7d3a867644 100644
   patch --ignore-whitespace sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/util/UnsafeMapSuite.scala < UnsafeMapSuite.scala.diff
   ```  
   
-* Test case failure from `EventTimeWatermarkSuite` causes Java crash on s390x, That can be ignored by applying below patch `EventTimeWatermarkSuite.diff`
+* Test case failure from `EventTimeWatermarkSuite` causes Java crash on s390x, That can be avoided by applying below patch `EventTimeWatermarkSuite.diff`
 
 ```diff 
 --- sql/core/src/test/scala/org/apache/spark/sql/streaming/EventTimeWatermarkSuite.scala        2019-12-18 09:00:41.988545252 +0000

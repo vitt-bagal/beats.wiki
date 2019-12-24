@@ -44,15 +44,22 @@ export SOURCE_ROOT=/<source_root>/
 	 
      * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u202-b08_openj9-0.12.1)
 
+  * With IBM SDK
+ 	 
+    * Download and Install IBM SDK from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
 	 
 * SLES (12 SP4, 15 SP1)
  	```bash
 	sudo zypper install -y wget tar git libtool autoconf gcc make  gcc-c++ zip unzip gzip gawk patch
 	``` 
 
-	* With AdoptOpenJDK 9
+  * With AdoptOpenJDK 9
 	 
       * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u202-b08_openj9-0.12.1)
+
+  * With IBM SDK
+ 	 
+    * Download and Install IBM SDK from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
 
   * Install maven	
 	```bash
@@ -70,6 +77,9 @@ export SOURCE_ROOT=/<source_root>/
 	 
      * Download and install AdoptOpenJDK (OpenJDK8 with Eclipse OpenJ9) from [here](https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/tag/jdk8u202-b08_openj9-0.12.1)
 
+  * With IBM SDK
+ 	 
+    * Download and Install IBM SDK from [here](https://developer.ibm.com/javasdk/downloads/sdk8/)
 
 ##### 2.2) Build LevelDB JNI
 	
@@ -159,6 +169,7 @@ export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$SOURCE_ROOT/zstd-jni/target/classes/lin
 ##### 2.4) Set Environment Variables
 ```bash
 export MAVEN_OPTS="-Xmx3g -XX:ReservedCodeCacheSize=1024m"
+export HADOOP_USER_NAME="hadoop" ( IBM SDK only )
 ulimit -s unlimited
 ulimit -n 999999
 ```

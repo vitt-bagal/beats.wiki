@@ -1,7 +1,7 @@
 
 ## Building Apache Spark
 
-The DRAFT instructions provided below specify the steps to build Apache Spark version 2.4.4 in Standalone Mode on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build Apache Spark version 2.4.4 in Standalone Mode on Linux on IBM Z for the following distributions:
 
 * RHEL (7.5, 7.6, 7.7, 8.0)
 * SLES (12 SP4, 15 SP1)
@@ -22,7 +22,7 @@ Use the following commands to build Spark using the build [script](https://githu
 wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/ApacheSpark/2.4.4/build_spark.sh
 
 # Build Spark 
-bash build_spark.sh   [Provide -h option to print help menu]
+bash build_spark.sh   [Provide -h option to print help menu, -j IBM to run with IBMSDK]
 ```
 If the build completes successfully, go to STEP 4. In case of error, check logs for more details or go to STEP 2 to follow manual build steps.
 

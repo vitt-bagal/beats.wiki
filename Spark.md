@@ -501,7 +501,7 @@ index d239de6083..7d3a867644 100644
   patch --ignore-whitespace sql/core/src/test/scala/org/apache/spark/sql/streaming/EventTimeWatermarkSuite.scala < EventTimeWatermarkSuite.diff
   ```
   
-* Test cases from `HIVE` and `SQL` module fail with a known issue. To avoid running those test move the related files using the commands given below.
+* Test cases from `HIVE` and `SQL` module fail with a known issue, To avoid running those tests move the related files using the commands given below.
 
 ```bash
 cd $SOURCE_ROOT/spark
@@ -523,7 +523,7 @@ mv sql/core/src/test/scala/org/apache/spark/sql/execution/python/ExtractPythonUD
 cd $SOURCE_ROOT/spark
 ./build/mvn -DskipTests clean package
 ```
-
+_**Note:**_ At the time of creating these build instructions, Spark was verified with: `AdoptOpenJDK 1.8.0_202 OpenJ9` (build jdk8u202-b08_openj9-0.12.1).
 #### Step 4. Run the test cases (Optional)
 * Java Tests 
 	```bash
@@ -539,8 +539,8 @@ cd $SOURCE_ROOT/spark
 
 
 _**Note:**_
-1. `Safe getSimpleName` and `foreach with error not caused by ForeachWriter` test fails on x86 as well, hence failure can be ignored.
-2. Test Failures related to HIVE, Kafka, Hadoop, ORC are neglected since this packages and their related test cases are not part of spark standalone build. 
+1. `Safe getSimpleName` and `foreach with error not caused by ForeachWriter` test failures are also observed on x86 
+2. Test Failures related to HIVE, Kafka, Hadoop, ORC are not considered since this packages and their related test cases are not part of spark standalone build. 
 3. Tests can also be run using [sbt](http://spark.apache.org/developer-tools.html#individual-tests). 
 
 #### Step 5. Apache Spark Shell 

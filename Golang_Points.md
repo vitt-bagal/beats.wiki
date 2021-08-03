@@ -152,4 +152,6 @@ func main() {
 o/p:
 loopback: "127.0.0.1"
 googleDNS: "8.8.8.8"
+
+Go also provides a handy function new to create pointers. The new function takes a type as an argument and returns a pointer to a newly allocated zero value of the type passed as argument.
 ```

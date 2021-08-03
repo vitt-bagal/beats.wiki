@@ -123,6 +123,11 @@ interface{}
 An empty interface may hold values of any type. (Every type implements at least zero methods.)
 Empty interfaces are used by code that handles values of unknown type. For example, fmt.Print takes any number of arguments of type interface{}.
 
+A string is a slice of bytes in Go. Strings in Go are Unicode compliant and are UTF-8 Encoded. Strings are immutable in Go. Once a string is created it's not possible to change it. Go supports two styles of string literals, the double-quote style (or interpreted literals) and the back-quote style (or raw string literals).The zero values of string types are blank strings, which can be represented with "" or `` in literal.
+Strings can be concatenated with + and += operators.
+
+A rune is a builtin type in Go and it's the alias of int32. Rune represents a Unicode code point in Go. It doesn't matter how many bytes the code point occupies, it can be represented by a rune
+
 One of the most ubiquitous interfaces is Stringer defined by the fmt package.
 type Stringer interface {
     String() string

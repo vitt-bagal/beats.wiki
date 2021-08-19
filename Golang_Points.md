@@ -42,6 +42,9 @@ The int, uint, and uintptr types are usually 32 bits wide on 32-bit systems and 
 byte // alias for uint8
 rune // alias for int32
      // represents a Unicode code point
+In Go, the byte and rune data types are used to distinguish characters from integer values.
+In Go, there is no char data type. It uses byte and rune to represent character values.
+The byte data type represents ASCII characters while the rune data type represents a more broader set of Unicode characters that are encoded in UTF-8 format. In Go, Characters are expressed by enclosing them in single quotes like this: 'a'. The default type for character values is rune, which means, if we don't declare a type explicitly when declaring a variable with a character value, then Go will infer the type as rune
 
 When declaring a variable without specifying an explicit type (either by using the := syntax or var = expression syntax), the variable's type is inferred from the value on the right hand side.
 When the right hand side of the declaration is typed, the new variable is of that same type:
